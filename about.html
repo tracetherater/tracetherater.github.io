@@ -12,7 +12,7 @@
 <meta property="og:description" content="A lifelong interest in media, a growing voice in reviews, and the story behind Trace The Rater.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tracetherater.github.io/about.html">
-<meta property="og:image" content="https://tracetherater.github.io/assets/trace-search-banner.png">
+<meta property="og:image" content="https://tracetherater.github.io/assets/trace-profile.jpg">
 <meta property="og:site_name" content="Trace The Rater">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="site.css?v=20261116-branding">
@@ -27,6 +27,11 @@
 .history-list li:last-child{padding-bottom:0}
 .history-list h3{margin-top:0}
 .about-links{display:flex;flex-wrap:wrap;gap:12px}
+.meet-trace-layout{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);align-items:start;gap:24px}
+.meet-trace-layout figure{margin:0}
+.meet-trace-layout img{display:block;width:100%;height:auto;max-height:360px;object-fit:cover;object-position:center 18%;border-radius:18px;border:1px solid #dce2e9;box-shadow:0 10px 24px rgba(23,35,50,.12)}
+.meet-trace-layout figcaption{margin-top:8px;font-size:.85rem;color:#5a6675;text-align:center}
+@media(max-width:600px){.meet-trace-layout{grid-template-columns:1fr}.meet-trace-layout img{max-height:none}}
 </style>
 </head>
 <body>
@@ -51,8 +56,16 @@
 </header>
 <section aria-labelledby="about-trace">
 <h2 id="about-trace">Meet Trace</h2>
+<div class="meet-trace-layout">
+<figure>
+<img src="assets/trace-profile.jpg" width="768" height="1365" alt="Trace Thompkins smiling and giving a thumbs-up">
+<figcaption>Trace Thompkins, creator of Trace The Rater</figcaption>
+</figure>
+<div>
 <p>I’m studying Communication with an emphasis in Journalism and Media Production at Wichita State University. My path here took some exploring, but creating media and sharing my thoughts about it kept bringing me back.</p>
 <p>Trace The Rater gives me a place to turn that interest into reviews, videos, rankings, and commentary while developing my writing, reporting, and production skills.</p>
+</div>
+</div>
 </section>
 <section aria-labelledby="coverage">
 <h2 id="coverage">What you’ll find here</h2>
