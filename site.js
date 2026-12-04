@@ -1,5 +1,5 @@
 /* Keep the official shop reachable in the shared site directory and footer. */
-document.querySelectorAll('.ttr-nav, .ttr-footer nav').forEach(nav=>{
+document.querySelectorAll('.ttr-nav, .ttr-footer nav[aria-label="Footer navigation"]').forEach(nav=>{
   if(nav.querySelector('a[href="https://tracetherater-shop.fourthwall.com/"]'))return;
   const link=document.createElement('a');
   link.href='https://tracetherater-shop.fourthwall.com/';
@@ -11,7 +11,7 @@ document.querySelectorAll('.ttr-nav, .ttr-footer nav').forEach(nav=>{
 });
 
 /* Keep funding accessible in the shared main and footer navigation. */
-document.querySelectorAll('.ttr-nav, .ttr-footer nav').forEach(nav=>{
+document.querySelectorAll('.ttr-nav, .ttr-footer nav[aria-label="Footer navigation"]').forEach(nav=>{
   if(nav.querySelector('a[href="funding.html"]'))return;
   const link=document.createElement('a');
   link.href='funding.html';
@@ -22,7 +22,7 @@ document.querySelectorAll('.ttr-nav, .ttr-footer nav').forEach(nav=>{
 });
 
 /* Keep Favorites reachable from pages with the shared navigation. */
-document.querySelectorAll('.ttr-nav, .ttr-footer nav').forEach(nav=>{
+document.querySelectorAll('.ttr-nav, .ttr-footer nav[aria-label="Footer navigation"]').forEach(nav=>{
   if(nav.querySelector('a[href="favorites.html"]'))return;
   const link=document.createElement('a');
   link.href='favorites.html';link.textContent='Favorites';
@@ -41,31 +41,32 @@ document.querySelectorAll('.ttr-nav').forEach(nav=>{
 });
 (()=>{
   const bar=document.getElementById('site-bar');
-  if(!bar)return;
-  const barInner=bar.querySelector('.ttr-bar-inner');
-  const menuButton=bar.querySelector('.ttr-toggle');
-  if(!barInner||!menuButton)return;
-  barInner.prepend(menuButton);
-  menuButton.setAttribute('aria-label','Open navigation menu');
-  [...menuButton.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).forEach(node=>node.remove());
-  if(!barInner.querySelector('.ttr-quicklinks')){
-    const quicklinks=document.createElement('nav');
-    quicklinks.className='ttr-quicklinks';
-    quicklinks.setAttribute('aria-label','Quick links');
-    [['Articles','articles.html'],['Socials','index.html#socials'],['Support TTR','funding.html']].forEach(([label,href])=>{
-      const link=document.createElement('a');
-      link.href=href;
-      link.textContent=label;
-      if(href==='funding.html'){
-        link.className='ttr-support-quicklink';
-        if(location.pathname==='/funding.html')link.setAttribute('aria-current','page');
+  if(bar){
+    const barInner=bar.querySelector('.ttr-bar-inner');
+    const menuButton=bar.querySelector('.ttr-toggle');
+    if(barInner&&menuButton){
+      barInner.prepend(menuButton);
+      menuButton.setAttribute('aria-label','Open navigation menu');
+      [...menuButton.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).forEach(node=>node.remove());
+      if(!barInner.querySelector('.ttr-quicklinks')){
+        const quicklinks=document.createElement('nav');
+        quicklinks.className='ttr-quicklinks';
+        quicklinks.setAttribute('aria-label','Quick links');
+        [['Articles','articles.html'],['Socials','index.html#socials'],['Support TTR','funding.html']].forEach(([label,href])=>{
+          const link=document.createElement('a');
+          link.href=href;
+          link.textContent=label;
+          if(href==='funding.html'){
+            link.className='ttr-support-quicklink';
+            if(location.pathname==='/funding.html')link.setAttribute('aria-current','page');
+          }
+          quicklinks.append(link);
+        });
+        barInner.append(quicklinks);
       }
-      quicklinks.append(link);
-    });
-    barInner.append(quicklinks);
+    }
   }
   const menu=document.getElementById('site-menu');
-  if(!menu||menu.querySelector('.ttr-menu-socials'))return;
   const socials=[
     ['YouTube','▶️','https://youtube.com/@tracetherater?si=9Jl0G8VtYfVIJ1CI'],
     ['Instagram','📸','https://www.instagram.com/tracetherater/'],
@@ -81,6 +82,8 @@ document.querySelectorAll('.ttr-nav').forEach(nav=>{
     ['Discord','💬','https://discord.gg/MTmeT6NGte'],
     ['Telegram','✈️','https://t.me/tracetherater']
   ];
+  if(menu&&!menu.querySelector('.ttr-menu-socials')){
+
   const group=document.createElement('section');
   group.className='ttr-menu-socials';
   group.setAttribute('aria-labelledby','ttr-menu-socials-heading');
@@ -103,6 +106,46 @@ document.querySelectorAll('.ttr-nav').forEach(nav=>{
   });
   group.append(heading,links);
   menu.append(group);
+  }
+  document.querySelectorAll('.ttr-footer').forEach(footer=>{
+    const footerNav=footer.querySelector('nav[aria-label="Footer navigation"]');
+    if(footerNav&&!footerNav.querySelector('a[href="index.html#collaboration-contact"]')){
+      const contact=document.createElement('a');
+      contact.href='index.html#collaboration-contact';
+      contact.textContent='Contact';
+      const newsletter=footerNav.querySelector('a[href$="#newsletter"]');
+      const privacy=footerNav.querySelector('a[href="privacy.html"]');
+      if(newsletter)newsletter.after(contact);
+      else if(privacy)privacy.before(contact);
+      else footerNav.append(contact);
+    }
+    const brand=[...footer.children].find(child=>child.matches('a[href="index.html"]'));
+    if(brand&&!footer.querySelector('.ttr-footer-purpose')){
+      const purpose=document.createElement('p');
+      purpose.className='ttr-footer-purpose';
+      purpose.textContent='Independent media and lifestyle journalism';
+      brand.after(purpose);
+    }
+    if(!footer.querySelector('.ttr-footer-socials')){
+      const socialNav=document.createElement('nav');
+      socialNav.className='ttr-footer-socials';
+      socialNav.setAttribute('aria-label','Official social links');
+      socials.forEach(([label,icon,href])=>{
+        const link=document.createElement('a');
+        link.href=href;
+        link.textContent=label;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        socialNav.append(link);
+      });
+      if(footerNav)footerNav.after(socialNav);
+      else{
+        const copyright=footer.querySelector('small');
+        if(copyright)copyright.before(socialNav);
+        else footer.append(socialNav);
+      }
+    }
+  });
 })();
 (()=>{'use strict';const bar=document.getElementById('site-bar');if(!bar)return;const button=bar.querySelector('button');const menu=document.getElementById('site-menu');const backdrop=document.createElement('div');backdrop.className='ttr-menu-backdrop';backdrop.setAttribute('aria-hidden','true');const closeButton=document.createElement('button');closeButton.className='ttr-menu-close';closeButton.type='button';closeButton.setAttribute('aria-label','Close menu');closeButton.textContent='×';menu.prepend(closeButton);bar.append(backdrop);const close=returnFocus=>{menu.hidden=true;backdrop.hidden=true;bar.classList.remove('menu-open');document.body.classList.remove('ttr-menu-is-open');button.setAttribute('aria-expanded','false');if(returnFocus)button.focus();};const open=()=>{menu.hidden=false;backdrop.hidden=false;bar.classList.add('menu-open');document.body.classList.add('ttr-menu-is-open');button.setAttribute('aria-expanded','true');closeButton.focus();};close(false);bar.classList.add('enhanced');button.addEventListener('click',()=>{if(button.getAttribute('aria-expanded')==='true')close(false);else open();});closeButton.addEventListener('click',()=>close(true));backdrop.addEventListener('click',()=>close(true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)close(true);});document.addEventListener('click',e=>{if(!bar.contains(e.target))close(false);});bar.addEventListener('focusout',()=>{setTimeout(()=>{if(!bar.contains(document.activeElement))close(false);},0);});menu.addEventListener('click',e=>{if(e.target.closest('a'))close(false);});})();
 
