@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{const p=path.join(root,new URL(req.ur
   }
   await page.reload();
   if(await page.locator('html').getAttribute('data-ttr-theme')!=='black')throw Error('Theme did not persist');
-  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await page.getByRole('button',{name:'Open navigation menu',exact:true}).click();
   if(!await page.locator('#site-menu').isVisible())throw Error('Menu did not open');
   await page.keyboard.press('Escape');
   if(await page.locator('#site-menu').isVisible())throw Error('Menu did not close');
