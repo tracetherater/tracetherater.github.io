@@ -307,3 +307,7 @@ html[data-ttr-theme] body :is(.ttr-support-quicklink,.ttr-support-menu-link):hov
 @media(max-width:760px){
   .ttr-bar-inner:has(.ttr-support-quicklink) .ttr-theme-picker{grid-column:1/-1;width:100%;justify-content:flex-end}
 }
+
+
+/* Keep the compact brand mark visible when narrow screens cannot fit quick links. */
+@media(max-width:360px){.ttr-quicklinks{display:none}}
