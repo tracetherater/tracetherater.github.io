@@ -18,9 +18,9 @@ const server=http.createServer((req,res)=>{const p=path.join(root,new URL(req.ur
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   for(const theme of ['blue','yellow','white','black']){
    await page.selectOption('#ttr-theme',theme);
-   await page.locator('.ttr-banner img').evaluate(i=>i.decode());
-   await page.locator('.ttr-home img').evaluate(i=>i.decode());
-   const state=await page.evaluate(()=>({theme:document.documentElement.dataset.ttrTheme,overflow:document.documentElement.scrollWidth>innerWidth,description:{color:getComputedStyle(document.querySelector('.ttr-banner p')).color,background:getComputedStyle(document.querySelector('.ttr-banner'),'::before').backgroundColor},logos:[...document.querySelectorAll('.ttr-banner img,.ttr-home img')].map(i=>({src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0,width:i.width,height:i.height,backing:getComputedStyle(i.closest('a')).backgroundColor}))}));
+   await page.locator('.ttr-banner picture > img').evaluate(i=>i.decode());
+   await page.locator('.ttr-home > img').evaluate(i=>i.decode());
+   const state=await page.evaluate(()=>({theme:document.documentElement.dataset.ttrTheme,overflow:document.documentElement.scrollWidth>innerWidth,description:{color:getComputedStyle(document.querySelector('.ttr-banner p')).color,background:getComputedStyle(document.querySelector('.ttr-banner'),'::before').backgroundColor},logos:[...document.querySelectorAll('.ttr-banner picture > img,.ttr-home > img')].map(i=>({src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0,width:i.width,height:i.height,backing:getComputedStyle(i.closest('a')).backgroundColor}))}));
    if(state.overflow||state.logos.some(i=>!i.loaded))throw Error(JSON.stringify(state));
    if(!state.logos[0].src.endsWith(width<=600?'trace-logo-vertical.png':'trace-logo-horizontal.png'))throw Error('Incorrect responsive logo');
    if(theme==='black'){
@@ -48,9 +48,10 @@ const server=http.createServer((req,res)=>{const p=path.join(root,new URL(req.ur
  await fallback.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());
  for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html'))){
   await fallback.goto(`http://127.0.0.1:${server.address().port}/${file}`);
-  if(await fallback.locator('.ttr-banner img').count()){
-   await fallback.locator('.ttr-banner img').evaluate(i=>i.decode());
-   if(!(await fallback.locator('.ttr-banner img').getAttribute('alt')).includes('Lifestyle Journalism'))throw Error(file);
+  const logo=fallback.locator('.ttr-banner picture > img,.ttr-banner > a > img,.linkhub-brand > a > img').first();
+  if(await logo.count()){
+   await logo.evaluate(i=>i.decode());
+   if(!(await logo.getAttribute('alt')).includes('Lifestyle Journalism'))throw Error(file);
   }
  }
  fs.writeFileSync(path.join(__dirname,'verification.json'),JSON.stringify(results,null,2));
