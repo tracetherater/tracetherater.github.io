@@ -404,3 +404,10 @@ window.addEventListener('storage',event=>{
    link.append(logo);
  });
 })();
+
+/* Register the installable website when it is served over HTTPS. */
+if('serviceWorker' in navigator && location.protocol !== 'capacitor:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

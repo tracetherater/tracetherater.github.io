@@ -1,0 +1,23 @@
+{
+  "name": "Trace The Rater",
+  "short_name": "TTR",
+  "description": "Independent entertainment reviews, commentary, and media projects.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#075a97",
+  "icons": [
+    {
+      "src": "/assets/trace-apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/trace-search-banner.png",
+      "sizes": "2048x1152",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

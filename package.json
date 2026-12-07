@@ -1,0 +1,17 @@
+{
+  "name": "trace-the-rater",
+  "private": true,
+  "scripts": {
+    "build:mobile": "node scripts/prepare-mobile.cjs",
+    "android": "npm run build:mobile && npx cap sync android && npx cap open android",
+    "ios": "npm run build:mobile && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/core": "^7.4.4",
+    "@capacitor/ios": "^7.4.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4"
+  }
+}

@@ -92,6 +92,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #075a97;outline-offset:4p
 /* Clip horizontal paint without turning the body into a scroll container. */
 html,body{overflow-x:clip!important;overflow-y:visible!important}
 
+/* Mobile app and notched-device support. */
+body{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+.ttr-bar{top:env(safe-area-inset-top)}
+.ttr-nav a,.ttr-toggle,.ttr-footer nav a{touch-action:manipulation}
+
 /* Preserve the supplied SVG artwork without rasterizing or distorting it. */
 .ttr-banner img,.ttr-home img{object-fit:contain;image-rendering:auto;filter:none!important;transform:none!important}
 
