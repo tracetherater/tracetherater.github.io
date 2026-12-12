@@ -1,0 +1,58 @@
+{
+  "title": "Coyote vs. Acme — A New Streaming Chapter",
+  "format": "9:16",
+  "resolution": "720x1280",
+  "style_reference": "WSU AI Club NVIDIA explainer: newspaper/editorial paper cards, bold kinetic headlines, pinned story panels and fast chapter pacing.",
+  "palette": {
+    "blue": "#1423FF",
+    "yellow": "#FFE800",
+    "black": "#050508",
+    "white": "#FAF8EE"
+  },
+  "audio": "Use the original spoken camera recording; retain its recorded audio.",
+  "chapters": [
+    {
+      "start": 0,
+      "end": 8,
+      "text": "THE FUTURE OF LOONEY TUNES",
+      "subhead": "A NEW STREAMING CHAPTER"
+    },
+    {
+      "start": 8,
+      "end": 19,
+      "text": "COYOTE VS. ACME",
+      "subhead": "PARAMOUNT+ • DECEMBER 18, 2026"
+    },
+    {
+      "start": 19,
+      "end": 31,
+      "text": "FROM NICKELODEON TO WARNER BROS.",
+      "subhead": "THE HISTORY BEHIND THE CHARACTERS"
+    },
+    {
+      "start": 31,
+      "end": 43,
+      "text": "PARAMOUNT+ MEETS HBO MAX",
+      "subhead": "TWO STREAMING BRANDS • ONE PARENT COMPANY"
+    },
+    {
+      "start": 43,
+      "end": 56,
+      "text": "THE DAY THE EARTH BLEW UP",
+      "subhead": "A THEATRICAL EXPERIENCE WORTH CELEBRATING"
+    },
+    {
+      "start": 56,
+      "end": 69,
+      "text": "WHAT COMES NEXT FOR ANIMATION?",
+      "subhead": "CREATORS AND CHARACTERS DESERVE INVESTMENT"
+    },
+    {
+      "start": 69,
+      "end": 80,
+      "text": "DING DING DING!",
+      "subhead": "MEDIA • FILM • TELEVISION • CULTURE"
+    }
+  ],
+  "note": "Chapter card timing is editorial pacing, not verbatim captions. Verify each card against the narration before publishing."
+}
