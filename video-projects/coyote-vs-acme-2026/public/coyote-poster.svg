@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0b1a4a"/>
+      <stop offset=".55" stop-color="#2638a8"/>
+      <stop offset="1" stop-color="#c92a2a"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="1280" fill="#ebe6d8"/>
+  <rect x="32" y="32" width="656" height="1216" fill="url(#bg)" rx="18"/>
+  <rect x="68" y="68" width="584" height="1144" fill="none" stroke="#f4efdf" stroke-width="8" stroke-dasharray="18 12"/>
+  <text x="360" y="170" fill="#ffd43b" font-family="Oswald, Impact, sans-serif" font-size="42" text-anchor="middle" letter-spacing="8">TRACE THE RATER</text>
+  <path d="M360 255l70 90-70 90-70-90z" fill="#ffd43b"/>
+  <text x="360" y="505" fill="#fff" font-family="Impact, sans-serif" font-size="94" text-anchor="middle">COYOTE</text>
+  <text x="360" y="606" fill="#c92a2a" font-family="Impact, sans-serif" font-size="112" text-anchor="middle">VS. ACME</text>
+  <rect x="95" y="690" width="530" height="205" fill="#fff" transform="rotate(-2 360 792)" stroke="#111" stroke-width="10"/>
+  <text x="360" y="762" fill="#111" font-family="Courier New, monospace" font-size="32" text-anchor="middle" font-weight="700">DECEMBER 18</text>
+  <text x="360" y="822" fill="#2638a8" font-family="Oswald, Impact, sans-serif" font-size="58" text-anchor="middle" font-weight="700">PARAMOUNT+</text>
+  <text x="360" y="1005" fill="#ffd43b" font-family="Courier New, monospace" font-size="28" text-anchor="middle" font-weight="700">ANIMATION • STREAMING • INDUSTRY</text>
+  <text x="360" y="1128" fill="#fff" font-family="Oswald, sans-serif" font-size="34" text-anchor="middle">@TRACETHERATER</text>
+</svg>
