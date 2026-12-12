@@ -109,12 +109,22 @@
 
     .masthead-title {
       position: absolute;
-      left: 0;
+      left: 54px;
       bottom: 10px;
       max-width: 340px;
       font-size: 23px;
       line-height: 0.92;
       letter-spacing: -1px;
+    }
+
+    .brand-mark {
+      position: absolute;
+      left: 0;
+      bottom: 7px;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(1px 2px 0 rgba(17,17,17,.18));
     }
 
     .category-tag {
@@ -254,6 +264,50 @@
       height: 100%;
       display: block;
       object-fit: cover;
+    }
+
+    .media video {
+      width: 100%;
+      height: 100%;
+      display: none;
+      object-fit: cover;
+      background: #111;
+    }
+
+    .media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, rgba(42,54,173,.38) 0 14%, transparent 14%),
+        linear-gradient(315deg, rgba(255,212,59,.32) 0 12%, transparent 12%);
+      mix-blend-mode: screen;
+      opacity: 0.55;
+    }
+
+    .wsu-flash {
+      position: absolute;
+      z-index: 14;
+      width: 92px;
+      height: 92px;
+      right: -28px;
+      top: 288px;
+      opacity: 0;
+      transform: rotate(45deg) scale(.2);
+      background: conic-gradient(from 45deg, #ffd43b 0 25%, #2638a8 0 50%, #ffd43b 0 75%, #2638a8 0);
+      clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+      filter: drop-shadow(4px 5px 0 rgba(17,17,17,.22));
+    }
+
+    .stage.playing .wsu-flash {
+      animation: flash-spark 650ms cubic-bezier(.2,.75,.25,1) 350ms both;
+    }
+
+    @keyframes flash-spark {
+      0% { opacity: 0; transform: rotate(45deg) scale(.2); }
+      55% { opacity: 1; transform: rotate(45deg) scale(1.08); }
+      100% { opacity: .72; transform: rotate(45deg) scale(.82); }
     }
 
     .fallback {
@@ -487,6 +541,7 @@
       </div>
 
       <header class="masthead">
+        <img class="brand-mark" src="assets/trace-the-rater-logo.png" alt="Trace The Rater">
         <div class="masthead-title">The Trace The Rater Dispatch</div>
         <div class="category-tag" id="categoryTag">MEDIA REVIEW</div>
       </header>
@@ -498,6 +553,7 @@
         <div class="tape"></div>
         <div class="media" id="media">
           <img id="sceneImage" alt="">
+          <video id="sceneVideo" muted loop playsinline preload="metadata"></video>
           <div class="fallback" id="fallback">TRACE<br>THE<br>RATER</div>
         </div>
         <div class="media-caption">
@@ -506,6 +562,8 @@
         </div>
         <div class="stamp" id="stamp"></div>
       </div>
+
+      <div class="wsu-flash" aria-hidden="true"></div>
 
       <footer class="bottom-caption">
         <div class="watermark">@TRACETHERATER • MEDIA &amp; LIFESTYLE</div>
@@ -559,6 +617,8 @@
         headline: ["COYOTE", "VS.", "ACME"],
         subhead: "Starting December 18, Coyote vs. Acme Comes to Paramount+",
         image: "assets/cartoon-great-poster.jpg",
+        video: "assets/trace-rater-script-recording.mov",
+        poster: "assets/cartoon-great-poster.jpg",
         mediaTitle: "COYOTE VS. ACME",
         mediaSubtitle: "Shelved in 2023 • rescued by Ketchup Entertainment",
         stamp: "NOW STREAMING",
@@ -571,6 +631,8 @@
         headline: ["ENTER", "SKYDANCE."],
         subhead: "The Skydance Merger Redraws the Animation Map",
         image: "assets/rating-system-poster.jpg",
+        video: "assets/wsu-ai-club-reference.mp4",
+        poster: "assets/rating-system-poster.jpg",
         mediaTitle: "SKYDANCE MEDIA",
         mediaSubtitle: "Paramount • Warner Bros. Discovery • classic franchises",
         stamp: "NEW ERA",
@@ -621,6 +683,7 @@
     const subBanner = document.getElementById("subBanner");
     const categoryTag = document.getElementById("categoryTag");
     const sceneImage = document.getElementById("sceneImage");
+    const sceneVideo = document.getElementById("sceneVideo");
     const fallback = document.getElementById("fallback");
     const mediaTitle = document.getElementById("mediaTitle");
     const mediaSubtitle = document.getElementById("mediaSubtitle");
@@ -751,7 +814,19 @@
         fallback.style.display = "grid";
       };
 
-      if (scene.image) {
+      sceneVideo.pause();
+      sceneVideo.removeAttribute("src");
+      sceneVideo.poster = "";
+      sceneVideo.style.display = "none";
+
+      if (scene.video) {
+        sceneVideo.poster = scene.poster || "";
+        sceneVideo.src = scene.video;
+        sceneVideo.style.display = "block";
+        sceneImage.style.display = "none";
+        fallback.style.display = "none";
+        sceneVideo.play().catch(() => {});
+      } else if (scene.image) {
         sceneImage.src = scene.image;
         sceneImage.alt = scene.mediaTitle;
       } else {
