@@ -51,7 +51,7 @@ def main():
               "color=c=0x101018@0.82:s=720x62:d=80,format=rgba[foot]","[v1][foot]overlay=0:1218[v2]"]
         prev="v2"
         for i,(st,en) in enumerate(zip(STARTS,ENDS),1):
-            f.append(f"[{i+1}:v]scale=720:347,format=rgba,fade=t=in:st=0:d=0.35:alpha=1,fade=t=out:st={en-st-0.35}:d=0.35:alpha=1[c{i}]")
+            f.append(f"[{i+1}:v]scale=720:347,scale=720:347,format=rgba,fade=t=in:st=0:d=0.35:alpha=1,fade=t=out:st={en-st-0.35}:d=0.35:alpha=1[c{i}]")
             nxt=f"v{i+2}"; f.append(f"[{prev}][c{i}]overlay=x=0:y=155:enable=between(t\\,{st}\\,{en}):eof_action=pass[{nxt}]"); prev=nxt
         f.append(f"[{prev}]drawtext=fontfile={FONT_B}:text='TRACETHERATER.STUDIO':fontcolor=white:fontsize=20:x=(w-text_w)/2:y=1238:shadowcolor=black:shadowx=2:shadowy=2[vout]")
         cmd += ["-filter_complex",";".join(f),"-map","[vout]","-map","0:a:0","-t","80","-r","24","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",a.output]
