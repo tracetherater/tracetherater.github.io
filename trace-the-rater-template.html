@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trace The Rater Dispatch</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper: #ebe6d8;
+      --ink: #111111;
+      --red: #c92a2a;
+      --green: #2b8a3e;
+      --yellow: #ffd43b;
+      --stage-w: 540px;
+      --stage-h: 960px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #ded8c8;
+      color: var(--ink);
+      font-family: "Courier Prime", monospace;
+    }
+
+    .app {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      width: 100%;
+      height: 100vh;
+      padding: 14px 12px;
+    }
+
+    .stage {
+      position: relative;
+      width: min(var(--stage-w), calc(100vw - 24px), calc((100vh - 132px) * 0.5625));
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 18% 24%, rgba(40, 35, 25, 0.055) 0 0.7px, transparent 0.9px) 0 0 / 4px 4px,
+        radial-gradient(circle at 72% 68%, rgba(255, 255, 255, 0.42) 0 0.8px, transparent 1px) 0 0 / 5px 5px,
+        var(--paper);
+      box-shadow: 0 18px 45px rgba(27, 23, 16, 0.22);
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0.15;
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(20, 18, 14, 0.10) 4px, transparent 5px),
+        repeating-linear-gradient(90deg, transparent 0 7px, rgba(255, 255, 255, 0.18) 8px, transparent 9px);
+      mix-blend-mode: multiply;
+    }
+
+    .filler-columns {
+      position: absolute;
+      z-index: -1;
+      top: 125px;
+      left: 24px;
+      right: 24px;
+      bottom: 140px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      overflow: hidden;
+      color: rgba(20, 20, 18, 0.075);
+      font-family: "Playfair Display", serif;
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: justify;
+      user-select: none;
+    }
+
+    .filler-columns p {
+      margin: 0;
+    }
+
+    .masthead {
+      position: absolute;
+      z-index: 5;
+      top: 26px;
+      left: 28px;
+      right: 28px;
+      height: 68px;
+      border-bottom: 7px double var(--ink);
+      font-family: "Playfair Display", serif;
+      text-transform: uppercase;
+    }
+
+    .masthead-title {
+      position: absolute;
+      left: 0;
+      bottom: 10px;
+      max-width: 340px;
+      font-size: 23px;
+      line-height: 0.92;
+      letter-spacing: -1px;
+    }
+
+    .category-tag {
+      position: absolute;
+      right: 0;
+      bottom: 12px;
+      padding: 5px 8px 4px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: "Oswald", sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      transform: rotate(1deg);
+    }
+
+    .headline {
+      position: absolute;
+      z-index: 8;
+      top: 120px;
+      left: 24px;
+      right: 24px;
+      min-height: 128px;
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 7px 10px;
+      justify-content: center;
+      align-content: flex-start;
+      font-family: "Oswald", sans-serif;
+      text-transform: uppercase;
+    }
+
+    .word-block {
+      display: inline-block;
+      padding: 4px 11px 6px;
+      background: #f8f5e9;
+      border: 2px solid var(--ink);
+      box-shadow: 5px 6px 0 rgba(17, 17, 17, 0.16);
+      font-size: clamp(38px, 9.1vw, 58px);
+      line-height: 0.98;
+      letter-spacing: -2px;
+      transform: rotate(var(--tilt)) scale(0.2);
+      opacity: 0;
+    }
+
+    .word-block.dark {
+      background: var(--ink);
+      color: #fffaf0;
+    }
+
+    .word-block.red {
+      background: var(--red);
+      color: #fffaf0;
+      border-color: #861818;
+    }
+
+    .stage.playing .word-block {
+      animation: spring-in 620ms cubic-bezier(.18, .89, .32, 1.28) forwards;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes spring-in {
+      0% { opacity: 0; transform: rotate(var(--tilt)) scale(0.2) translateY(-28px); }
+      70% { opacity: 1; transform: rotate(var(--tilt)) scale(1.08) translateY(2px); }
+      100% { opacity: 1; transform: rotate(var(--tilt)) scale(1) translateY(0); }
+    }
+
+    .sub-banner {
+      position: absolute;
+      z-index: 7;
+      top: 268px;
+      left: 44px;
+      right: 44px;
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+      padding: 10px 16px;
+      background:
+        linear-gradient(90deg, transparent 0 8px, rgba(17,17,17,.06) 9px 10px, transparent 11px) 0 0 / 12px 100%,
+        #f5f0df;
+      border: 2px dashed rgba(17,17,17,.75);
+      box-shadow: 0 9px 16px rgba(32, 27, 18, 0.22);
+      font-family: "Oswald", sans-serif;
+      font-size: 17px;
+      text-align: center;
+      text-transform: uppercase;
+      transform: translateY(55px) rotate(-1deg);
+      opacity: 0;
+    }
+
+    .stage.playing .sub-banner {
+      animation: banner-up 600ms cubic-bezier(.2,.75,.25,1) 500ms forwards;
+    }
+
+    @keyframes banner-up {
+      to { transform: translateY(0) rotate(-1deg); opacity: 1; }
+    }
+
+    .polaroid {
+      position: absolute;
+      z-index: 6;
+      top: 342px;
+      left: 78px;
+      width: 384px;
+      height: 390px;
+      padding: 18px 18px 13px;
+      background: #f9f7ef;
+      box-shadow: 9px 13px 22px rgba(32, 28, 20, 0.24);
+      transform: rotate(-2deg);
+    }
+
+    .tape {
+      position: absolute;
+      z-index: 11;
+      top: -20px;
+      left: 50%;
+      width: 155px;
+      height: 43px;
+      background: rgba(210, 199, 157, 0.72);
+      border-left: 1px dashed rgba(95, 85, 58, 0.28);
+      border-right: 1px dashed rgba(95, 85, 58, 0.28);
+      transform: translateX(-50%) rotate(2deg);
+      box-shadow: 0 2px 3px rgba(60, 50, 30, 0.08);
+    }
+
+    .media {
+      position: relative;
+      width: 100%;
+      height: 286px;
+      overflow: hidden;
+      background: #1a1a18;
+      border: 1px solid #0d0d0c;
+    }
+
+    .media img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      background:
+        linear-gradient(135deg, rgba(201,42,42,.95) 0 18%, transparent 18%),
+        linear-gradient(315deg, rgba(255,212,59,.95) 0 18%, transparent 18%),
+        #171715;
+      color: #fffaf0;
+      font-family: "Playfair Display", serif;
+      font-size: 44px;
+      line-height: 0.9;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .media-caption {
+      height: 72px;
+      padding-top: 9px;
+      text-align: center;
+    }
+
+    .media-title {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .media-subtitle {
+      margin-top: 5px;
+      font-family: "Courier Prime", monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .stamp {
+      position: absolute;
+      z-index: 13;
+      right: 12px;
+      bottom: 52px;
+      min-width: 142px;
+      padding: 7px 12px 5px;
+      border: 5px double currentColor;
+      color: var(--red);
+      background: rgba(249, 247, 239, 0.82);
+      font-family: "Oswald", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      text-transform: uppercase;
+      transform: rotate(-9deg) scale(3.4);
+      opacity: 0;
+    }
+
+    .stamp.green { color: var(--green); }
+
+    .stage.playing .stamp {
+      animation: stamp-slam 520ms cubic-bezier(.22,.8,.3,1) 900ms forwards;
+    }
+
+    @keyframes stamp-slam {
+      0% { opacity: 0; transform: rotate(-9deg) scale(3.4); }
+      64% { opacity: 1; transform: rotate(-9deg) scale(.82); }
+      82% { opacity: 1; transform: rotate(-9deg) scale(1.12); }
+      100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+    }
+
+    .bottom-caption {
+      position: absolute;
+      z-index: 12;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 210px;
+      pointer-events: none;
+    }
+
+    .watermark {
+      position: absolute;
+      left: 32px;
+      bottom: 112px;
+      padding: 4px 8px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: "Oswald", sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.4px;
+      transform: rotate(-1deg);
+    }
+
+    .caption-strip {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 20px;
+      min-height: 82px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      align-items: baseline;
+      gap: 3px 8px;
+      padding: 15px 18px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      transform: rotate(-1deg);
+      font-family: "Oswald", sans-serif;
+      font-size: 25px;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .caption-word {
+      display: inline;
+      padding: 1px 2px;
+      transition: background 80ms linear, color 80ms linear, transform 80ms linear;
+    }
+
+    .caption-word.active {
+      background: var(--yellow);
+      color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .scene-counter {
+      position: absolute;
+      z-index: 15;
+      right: 24px;
+      bottom: 11px;
+      font-family: "Courier Prime", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .replay {
+      position: absolute;
+      z-index: 30;
+      left: 50%;
+      bottom: 150px;
+      display: none;
+      padding: 10px 16px;
+      border: 2px solid var(--ink);
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: "Oswald", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      transform: translateX(-50%) rotate(-1deg);
+      cursor: pointer;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .replay.visible { display: block; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    button.control {
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      background: #f7f3e5;
+      color: var(--ink);
+      font-family: "Courier Prime", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    button.control:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    body.recording {
+      background: #000;
+    }
+
+    body.recording .app {
+      height: 100vh;
+      padding: 0;
+      place-items: center;
+    }
+
+    body.recording .stage {
+      width: min(56.25vh, 100vw);
+      height: min(100vh, 177.777vw);
+      box-shadow: none;
+    }
+
+    body.recording .controls { display: none; }
+
+    @media (max-height: 760px) {
+      .app { padding-top: 8px; gap: 8px; }
+      .controls button.control { min-height: 34px; padding-block: 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage.playing .word-block,
+      .stage.playing .sub-banner,
+      .stage.playing .stamp {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app" aria-label="Trace The Rater kinetic newspaper template">
+    <section class="stage" id="stage" aria-live="polite">
+      <div class="filler-columns" aria-hidden="true">
+        <p>THE MORNING EDITION examines culture and commerce, reporting from the center of every screen. Film, television, music and the peculiar rituals of modern life receive a careful dispatch.</p>
+        <p>Special correspondence: opinions are measured, scenes are reconsidered, and the final verdict arrives with the weight of a front-page headline.</p>
+        <p>ADVERTISEMENT. CONTINUED FROM THE OTHER SIDE. NEW STORIES EVERY WEEK. TRACE THE RATER. MEDIA AND LIFESTYLE. READ ALL ABOUT IT.</p>
+      </div>
+
+      <header class="masthead">
+        <div class="masthead-title">The Trace The Rater Dispatch</div>
+        <div class="category-tag" id="categoryTag">MEDIA REVIEW</div>
+      </header>
+
+      <div class="headline" id="headline"></div>
+      <div class="sub-banner" id="subBanner"></div>
+
+      <div class="polaroid">
+        <div class="tape"></div>
+        <div class="media" id="media">
+          <img id="sceneImage" alt="">
+          <div class="fallback" id="fallback">TRACE<br>THE<br>RATER</div>
+        </div>
+        <div class="media-caption">
+          <div class="media-title" id="mediaTitle"></div>
+          <div class="media-subtitle" id="mediaSubtitle"></div>
+        </div>
+        <div class="stamp" id="stamp"></div>
+      </div>
+
+      <footer class="bottom-caption">
+        <div class="watermark">@TRACETHERATER • MEDIA &amp; LIFESTYLE</div>
+        <div class="caption-strip" id="captionStrip"></div>
+        <div class="scene-counter" id="sceneCounter"></div>
+      </footer>
+
+      <button class="replay" id="replayButton" type="button">Replay Sequence</button>
+      <div class="grain"></div>
+    </section>
+
+    <nav class="controls" aria-label="Playback controls">
+      <button class="control" id="playButton" type="button">Play Sequence (Space)</button>
+      <button class="control" id="prevButton" type="button">Prev (←)</button>
+      <button class="control" id="nextButton" type="button">Next (→)</button>
+      <button class="control" id="muteButton" type="button" aria-pressed="true">Mute: Off</button>
+      <button class="control" id="recordButton" type="button">Recording Mode (H)</button>
+    </nav>
+  </main>
+
+  <script>
+    /*
+      EASY-TO-EDIT SCENES
+      -------------------
+      Add, remove, or replace scenes here. Each scene uses:
+      category: masthead category
+      headline: 2-4 uppercase words (keep it concise)
+      subhead: torn-paper banner copy
+      image: local path in assets/ or "" for bold fallback text
+      mediaTitle, mediaSubtitle
+      stamp: "MUST WATCH", "CERTIFIED HIT", "OVERRATED", or ""
+      stampColor: "red" or "green"
+      caption: spoken words that highlight in sequence
+      duration: total milliseconds for this scene
+    */
+    const SCENES = [
+      {
+        category: "MEDIA REVIEW",
+        headline: ["THE", "HOOK", "HITS"],
+        subhead: "First Impressions, Direct From The Front Page",
+        image: "assets/rating-system-poster.jpg",
+        mediaTitle: "The Rating System",
+        mediaSubtitle: "Episode 01 • The first take",
+        stamp: "MUST WATCH",
+        stampColor: "red",
+        caption: "Every great review starts with one question worth asking.",
+        duration: 7000
+      },
+      {
+        category: "BREAKDOWN",
+        headline: ["UNDER", "THE", "SURFACE"],
+        subhead: "Details That Change The Entire Picture",
+        image: "",
+        mediaTitle: "The Breakdown",
+        mediaSubtitle: "Craft • Context • Character",
+        stamp: "CERTIFIED HIT",
+        stampColor: "green",
+        caption: "Look past the hype and the real story begins to move.",
+        duration: 7000
+      },
+      {
+        category: "FINAL VERDICT",
+        headline: ["THE", "FINAL", "CALL"],
+        subhead: "A Dispatch With A Stamp Of Approval",
+        image: "assets/sunnyridge-3-poster.jpg",
+        mediaTitle: "Final Verdict",
+        mediaSubtitle: "Trace The Rater • 2026",
+        stamp: "CERTIFIED HIT",
+        stampColor: "red",
+        caption: "The verdict is in and this one earns a place on your watchlist.",
+        duration: 8000
+      }
+    ];
+
+    const stage = document.getElementById("stage");
+    const headline = document.getElementById("headline");
+    const subBanner = document.getElementById("subBanner");
+    const categoryTag = document.getElementById("categoryTag");
+    const sceneImage = document.getElementById("sceneImage");
+    const fallback = document.getElementById("fallback");
+    const mediaTitle = document.getElementById("mediaTitle");
+    const mediaSubtitle = document.getElementById("mediaSubtitle");
+    const stamp = document.getElementById("stamp");
+    const captionStrip = document.getElementById("captionStrip");
+    const sceneCounter = document.getElementById("sceneCounter");
+    const replayButton = document.getElementById("replayButton");
+
+    let currentScene = 0;
+    let sceneTimer = null;
+    let wordTimer = null;
+    let sequenceRunning = false;
+    let muted = false;
+    let audioContext = null;
+
+    function ensureAudio() {
+      if (!audioContext) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioContext = new AudioContext();
+      }
+      if (audioContext && audioContext.state === "suspended") audioContext.resume();
+    }
+
+    function paperPop() {
+      if (muted) return;
+      ensureAudio();
+      if (!audioContext) return;
+      const now = audioContext.currentTime;
+      const buffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.08, audioContext.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const decay = 1 - i / data.length;
+        data[i] = (Math.random() * 2 - 1) * decay * 0.18;
+      }
+      const source = audioContext.createBufferSource();
+      const filter = audioContext.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1500;
+      source.buffer = buffer;
+      source.connect(filter).connect(audioContext.destination);
+      source.start(now);
+    }
+
+    function stampThud() {
+      if (muted) return;
+      ensureAudio();
+      if (!audioContext) return;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(90, audioContext.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(38, audioContext.currentTime + 0.13);
+      gain.gain.setValueAtTime(0.28, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.16);
+      osc.connect(gain).connect(audioContext.destination);
+      osc.start();
+      osc.stop(audioContext.currentTime + 0.17);
+    }
+
+    function typewriterClick() {
+      if (muted) return;
+      ensureAudio();
+      if (!audioContext) return;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = "square";
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.035, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.025);
+      osc.connect(gain).connect(audioContext.destination);
+      osc.start();
+      osc.stop(audioContext.currentTime + 0.026);
+    }
+
+    function clearTimers() {
+      if (sceneTimer) clearTimeout(sceneTimer);
+      if (wordTimer) clearInterval(wordTimer);
+      sceneTimer = null;
+      wordTimer = null;
+    }
+
+    function renderScene(index, animate = true) {
+      clearTimers();
+      replayButton.classList.remove("visible");
+
+      const scene = SCENES[index];
+      stage.classList.remove("playing");
+      void stage.offsetWidth;
+
+      categoryTag.textContent = scene.category;
+      subBanner.textContent = scene.subhead;
+      mediaTitle.textContent = scene.mediaTitle;
+      mediaSubtitle.textContent = scene.mediaSubtitle;
+
+      headline.innerHTML = "";
+      scene.headline.forEach((text, i) => {
+        const block = document.createElement("span");
+        block.className = "word-block";
+        if (i % 3 === 1) block.classList.add("dark");
+        if (i % 3 === 2) block.classList.add("red");
+        block.style.setProperty("--tilt", `${[-3, 2.5, -1.5, 3][i % 4]}deg`);
+        block.style.setProperty("--delay", `${i * 110}ms`);
+        block.textContent = text;
+        headline.appendChild(block);
+      });
+
+      stamp.textContent = scene.stamp;
+      stamp.className = `stamp${scene.stampColor === "green" ? " green" : ""}`;
+      stamp.style.display = scene.stamp ? "block" : "none";
+
+      const words = scene.caption.split(/\s+/);
+      captionStrip.innerHTML = "";
+      words.forEach(word => {
+        const span = document.createElement("span");
+        span.className = "caption-word";
+        span.textContent = word;
+        captionStrip.appendChild(span);
+      });
+
+      sceneCounter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(SCENES.length).padStart(2, "0")}`;
+
+      sceneImage.onload = () => {
+        sceneImage.style.display = "block";
+        fallback.style.display = "none";
+      };
+      sceneImage.onerror = () => {
+        sceneImage.style.display = "none";
+        fallback.style.display = "grid";
+      };
+
+      if (scene.image) {
+        sceneImage.src = scene.image;
+        sceneImage.alt = scene.mediaTitle;
+      } else {
+        sceneImage.removeAttribute("src");
+        sceneImage.style.display = "none";
+        fallback.style.display = "grid";
+        fallback.innerHTML = scene.mediaTitle.replace(/\s+/g, "<br>");
+      }
+
+      if (animate) {
+        stage.classList.add("playing");
+        paperPop();
+        setTimeout(stampThud, 980);
+      }
+    }
+
+    function startWordHighlights(duration) {
+      const wordElements = [...captionStrip.querySelectorAll(".caption-word")];
+      if (!wordElements.length) return;
+      let activeIndex = 0;
+      wordElements.forEach(word => word.classList.remove("active"));
+
+      wordElements[0].classList.add("active");
+      typewriterClick();
+
+      const interval = duration / wordElements.length;
+      wordTimer = setInterval(() => {
+        wordElements[activeIndex]?.classList.remove("active");
+        activeIndex++;
+        if (activeIndex < wordElements.length) {
+          wordElements[activeIndex].classList.add("active");
+          typewriterClick();
+        } else {
+          clearInterval(wordTimer);
+          wordTimer = null;
+        }
+      }, interval);
+    }
+
+    function playSequence() {
+      ensureAudio();
+      clearTimers();
+      sequenceRunning = true;
+      currentScene = 0;
+      replayButton.classList.remove("visible");
+      playScene();
+    }
+
+    function playScene() {
+      clearTimers();
+      renderScene(currentScene, true);
+      const duration = SCENES[currentScene].duration;
+      startWordHighlights(duration);
+
+      sceneTimer = setTimeout(() => {
+        if (currentScene < SCENES.length - 1) {
+          currentScene++;
+          playScene();
+        } else {
+          sequenceRunning = false;
+          replayButton.classList.add("visible");
+        }
+      }, duration);
+    }
+
+    function goPrev() {
+      clearTimers();
+      sequenceRunning = false;
+      replayButton.classList.remove("visible");
+      currentScene = (currentScene - 1 + SCENES.length) % SCENES.length;
+      renderScene(currentScene, true);
+      const duration = SCENES[currentScene].duration;
+      startWordHighlights(duration);
+    }
+
+    function goNext() {
+      clearTimers();
+      sequenceRunning = false;
+      replayButton.classList.remove("visible");
+      currentScene = (currentScene + 1) % SCENES.length;
+      renderScene(currentScene, true);
+      const duration = SCENES[currentScene].duration;
+      startWordHighlights(duration);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById("muteButton").textContent = muted ? "Mute: On" : "Mute: Off";
+      document.getElementById("muteButton").setAttribute("aria-pressed", String(!muted));
+      if (!muted) ensureAudio();
+    }
+
+    function toggleRecording() {
+      document.body.classList.toggle("recording");
+      const recording = document.body.classList.contains("recording");
+      document.getElementById("recordButton").textContent = recording
+        ? "Exit Recording (H)"
+        : "Recording Mode (H)";
+    }
+
+    document.getElementById("playButton").addEventListener("click", playSequence);
+    document.getElementById("prevButton").addEventListener("click", goPrev);
+    document.getElementById("nextButton").addEventListener("click", goNext);
+    document.getElementById("muteButton").addEventListener("click", toggleMute);
+    document.getElementById("recordButton").addEventListener("click", toggleRecording);
+    replayButton.addEventListener("click", playSequence);
+
+    window.addEventListener("keydown", event => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        playSequence();
+      } else if (event.code === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.code === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      } else if (event.key.toLowerCase() === "h") {
+        toggleRecording();
+      } else if (event.key.toLowerCase() === "m") {
+        toggleMute();
+      }
+    });
+
+    renderScene(0, true);
+  </script>
+</body>
+</html>
