@@ -1,0 +1,17 @@
+{
+  "name": "weigel-broadcasting-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A widescreen Trace The Rater Remotion video about Weigel Broadcasting and MeTV Toons.",
+  "main": "src/index.jsx",
+  "scripts": {
+    "start": "node scripts/prepare-audio.cjs && remotion studio src/index-root.jsx",
+    "render": "node scripts/prepare-audio.cjs && remotion render src/index-root.jsx WeigelBroadcasting out/weigel-broadcasting.mp4",
+    "upgrade": "npm install remotion@latest @remotion/cli@latest"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "remotion": "^4.0.549"
+  }
+}
