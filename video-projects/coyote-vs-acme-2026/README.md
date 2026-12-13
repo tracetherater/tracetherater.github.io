@@ -1,17 +1,14 @@
-# Coyote vs. Acme — Trace The Rater short
+# Coyote vs. Acme — Trace The Rater
 
-A Remotion-built vertical TTR edit inspired by the WSU AI Club's NVIDIA explainer: editorial newspaper cards, bold kinetic headlines, paper panels, chapter animations, timed captions, green-screen compositing and a persistent brand frame.
+A 9:16 Remotion edit styled after the WSU AI Club's newspaper explainer, with animated editorial cards, a Coyote vs. Acme poster, corporate-brand explainers, transitions, captions, and a presenter cutout that slides in and out of frame.
 
-## Edit design
-- 9:16 vertical, 720×1280 delivery
-- Original spoken camera recording and its audio remain the backbone
-- TTR blue, yellow, black and white palette
-- Supplied TTR logo in the header
-- Newspaper-style editorial cards introduce the story beats
-- No replacement narration or fabricated dialogue
+## Local media setup
 
-## Render locally
-Install dependencies, start the Remotion preview, or render the 720×1280 composition:
+Put the presenter recording at `private-media/body.mp4`. The recording was not shot on a green screen, so the composition uses MediaPipe's on-device selfie-segmentation model to remove the room background. The video itself stays local; the Remotion render uses a compact 720×1280 proxy and a separate audio track.
+
+The WSU AI Club reference clip can be kept in `private-media/` for reference. It is not included in the exported video.
+
+## Preview and render
 
 ```bash
 npm install
@@ -19,7 +16,6 @@ npm start
 npm run render
 ```
 
-The attached source recording and logo are copied into `public/` for local project use. Keep private recordings out of published Git branches if they are not intended for public release.
+`npm start` and `npm run render` create the local video/audio proxies from `private-media/body.mp4` before opening Remotion or rendering. The final file is written to `out/coyote-vs-acme.mp4`.
 
-## Important editorial note
-The chapter-card timings are visual pacing markers, not verbatim captions. Review the final cut against the spoken recording before publishing. Confirm all streaming-date and corporate-history claims against current primary sources before release.
+The attached video, generated proxies, and voice track are excluded from Git. Only publish the final edit if the presenter has approved it for public release.

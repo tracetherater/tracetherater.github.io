@@ -1,187 +1,463 @@
-import React from "react";
-import {registerRoot, staticFile, useCurrentFrame, useVideoConfig, AbsoluteFill, Video, Img, Audio, interpolate, spring} from "remotion";
+import React, {useEffect, useMemo, useRef, useState} from "react";
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  cancelRender,
+  continueRender,
+  delayRender,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import {FilesetResolver, ImageSegmenter} from "@mediapipe/tasks-vision";
 
 export const FPS = 30;
 export const DURATION_SECONDS = 80;
 
-const BLUE = "#1423FF";
-const YELLOW = "#FFE800";
-const PAPER = "#FAF8EE";
-const BLACK = "#050508";
+const COLORS = {
+  blue: "#1423FF",
+  yellow: "#FFE800",
+  paper: "#F4F0E3",
+  ink: "#111116",
+  red: "#DB342F",
+};
 
-const captions = [
-  [0, 6, "LOONEY TUNES IS COMING TO PARAMOUNT+?!"],
-  [6, 13, "DING DING DING! IT'S TRACE THE RATER TIME!"],
-  [13, 21, "A longtime Warner Bros. rival is now its streaming neighbor."],
-  [21, 31, "Starting December 18, Coyote vs. Acme comes to Paramount+."],
-  [31, 38, "Warner Bros. shelved the completed movie in 2023."],
-  [38, 45, "Ketchup Entertainment acquired the distribution rights."],
-  [45, 52, "Skydance's Paramount merger changed the corporate map."],
-  [52, 60, "Nickelodeon, Cartoon Network, HBO Max and Paramount+ are now connected."],
-  [60, 67, "A Paramount+ and HBO Max bundle is expected in 2027."],
-  [67, 74, "I loved The Day the Earth Blew Up even more than some Looney Tunes favorites."],
-  [74, 80, "I hope Coyote vs. Acme reaches that same level."],
+const SCENES = [
+  {id: "hook", start: 0, end: 8, kicker: "TRACE THE RATER • BREAKING CARTOON NEWS", title: "LOONEY TUNES IS COMING TO PARAMOUNT+?!", personSide: "right"},
+  {id: "streaming", start: 8, end: 20, kicker: "THE ANNOUNCEMENT", title: "A NEW STREAMING HOME", personSide: "left"},
+  {id: "history", start: 20, end: 38, kicker: "A MOVIE WITH A COMEBACK STORY", title: "SHELVED. SAVED. RELEASED.", personSide: "right"},
+  {id: "ownership", start: 38, end: 55, kicker: "THE CORPORATE CONNECTION", title: "CARTOON RIVALS, ONE BIGGER MAP", personSide: "left"},
+  {id: "favorite", start: 55, end: 68, kicker: "TRACE'S PERSONAL FAVORITE", title: "THE DAY THE EARTH BLEW UP", personSide: "right"},
+  {id: "future", start: 68, end: 80, kicker: "THE TAKEAWAY", title: "THESE CHARACTERS DESERVE A FUTURE", personSide: "left"},
 ];
 
-const chapters = [
-  ["THE ANNOUNCEMENT", "COYOTE VS. ACME", "PARAMOUNT+ • DEC 18"],
-  ["THE CORPORATE CONNECTION", "STREAMING GIANTS", "ONE PARENT COMPANY"],
-  ["PERSONAL COMMENTARY", "THE DAY THE EARTH BLEW UP", "TRACE'S FAVORITE"],
-  ["THE FUTURE", "THESE CHARACTERS DESERVE A FUTURE", "DING DING DING!"],
+const CAPTIONS = [
+  [0, 8, "Ding ding ding! It's Trace The Rater time!"],
+  [8, 20, "Starting December 18, Coyote vs. Acme is coming to Paramount+."],
+  [20, 38, "Warner Bros. shelved the completed film in 2023. Ketchup Entertainment acquired the rights and brought it to theaters."],
+  [38, 55, "The Skydance merger connects major cartoon and streaming brands."],
+  [55, 68, "I loved The Day the Earth Blew Up and hope Coyote vs. Acme reaches the same level."],
+  [68, 80, "These characters deserve a future. Ding ding ding! That's all for now, folks!"],
 ];
 
-function moveIn(frame, start, fromX = 720) {
-  return interpolate(frame, [start, start + 12], [fromX, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
-}
+const PRESENTER_RANGES = [
+  {start: 11, end: 19, side: "left"},
+  {start: 26, end: 36, side: "right"},
+  {start: 40, end: 53, side: "left"},
+  {start: 57, end: 66, side: "right"},
+  {start: 72, end: 80, side: "left"},
+];
 
-function ChromaKeyVideo({startFrame = 0, keyColor = [35, 190, 35]}) {
+const sceneAt = (seconds) => SCENES.find((scene) => seconds >= scene.start && seconds < scene.end) || SCENES[SCENES.length - 1];
+
+function PaperBackdrop({scene}) {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const videoRef = React.useRef(null);
-  const canvasRef = React.useRef(null);
-
-  React.useEffect(() => {
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    if (!video || !canvas) return;
-    const localFrame = Math.max(0, frame - startFrame);
-    video.currentTime = localFrame / fps;
-    const ctx = canvas.getContext("2d", {willReadFrequently: true});
-    const draw = () => {
-      if (video.readyState < 2) return;
-      const scale = Math.min(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
-      const w = video.videoWidth * scale;
-      const h = video.videoHeight * scale;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(video, (canvas.width - w) / 2, canvas.height - h + 90, w, h);
-      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = image.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        const distance = Math.abs(r - keyColor[0]) + Math.abs(g - keyColor[1]) + Math.abs(b - keyColor[2]);
-        if (g > r * 1.15 && g > b * 1.15 && g > 95) {
-          data[i + 3] = Math.max(0, Math.min(255, (distance - 90) * 2.2));
-        }
-      }
-      ctx.putImageData(image, 0, 0);
-    };
-    video.addEventListener("seeked", draw, {once: true});
-    if (video.readyState >= 2) draw();
-  }, [frame, fps, startFrame, keyColor]);
-
+  const shift = interpolate(frame, [0, FPS * DURATION_SECONDS], [0, -180], {extrapolateRight: "clamp"});
+  const accent = scene.id === "hook" || scene.id === "future" ? COLORS.blue : COLORS.ink;
   return (
-    <AbsoluteFill style={{pointerEvents: "none"}}>
-      <video ref={videoRef} src={staticFile("body.mp4")} muted playsInline style={{display: "none"}} />
-      <canvas ref={canvasRef} width={720} height={1280} style={{width: "720px", height: "1280px", objectFit: "cover"}} />
+    <AbsoluteFill style={{
+      backgroundColor: COLORS.paper,
+      backgroundImage: "radial-gradient(ellipse at 18% 24%, rgba(255,255,255,.82), transparent 44%), repeating-linear-gradient(0deg, rgba(28,22,12,.035) 0px, rgba(28,22,12,.035) 1px, transparent 1px, transparent 5px)",
+      color: COLORS.ink,
+    }}>
+      <div style={{position: "absolute", inset: 20, border: `2px solid ${accent}`, opacity: 0.25}} />
+      <div style={{position: "absolute", top: 118 + shift % 180, left: 30, right: 30, height: 2, background: COLORS.ink, opacity: 0.45}} />
+      <div style={{position: "absolute", top: 124 + shift % 180, left: 30, right: 30, height: 1, background: COLORS.ink, opacity: 0.3}} />
+      <div style={{position: "absolute", bottom: 198, left: -40, width: 800, height: 3, background: COLORS.ink, opacity: 0.13, transform: "rotate(-7deg)"}} />
+      <div style={{position: "absolute", top: 150, right: 22, height: 910, width: 6, background: COLORS.yellow, opacity: 0.65}} />
     </AbsoluteFill>
   );
 }
 
-function LogoHeader() {
-  const frame = useCurrentFrame();
-  const scale = spring({frame, fps: 30, config: {damping: 12, stiffness: 180}});
+function BrandHeader() {
   return (
-    <div style={{position: "absolute", left: 32, top: 24, zIndex: 30, transform: `scale(${scale})`, transformOrigin: "left top"}}>
-      <Img src={staticFile("trace-the-rater-logo.png")} style={{width: 180, height: 180, objectFit: "contain"}} />
+    <div style={{position: "absolute", top: 0, left: 0, right: 0, height: 105, zIndex: 30, background: COLORS.ink, display: "flex", alignItems: "center", padding: "0 30px", boxSizing: "border-box", borderBottom: `8px solid ${COLORS.yellow}`}}>
+      <Img src={staticFile("trace-the-rater-logo.png")} style={{width: 190, height: 78, objectFit: "contain", padding: "5px 8px", boxSizing: "border-box", backgroundColor: "white"}} />
+      <div style={{marginLeft: "auto", color: COLORS.yellow, fontFamily: "Georgia, serif", fontSize: 18, letterSpacing: 2}}>THE CARTOON DISPATCH</div>
     </div>
   );
 }
 
-function ChapterCard() {
+function Panel({scene, children}) {
   const frame = useCurrentFrame();
-  let chapter = -1;
-  if (frame >= 12 * 30 && frame < 31 * 30) chapter = 0;
-  else if (frame >= 31 * 30 && frame < 60 * 30) chapter = 1;
-  else if (frame >= 60 * 30 && frame < 74 * 30) chapter = 2;
-  else if (frame >= 74 * 30) chapter = 3;
-  if (chapter < 0) return null;
-
-  const local = frame - (chapter === 0 ? 360 : chapter === 1 ? 930 : chapter === 2 ? 1800 : 2220);
-  const enter = interpolate(local, [0, 10], [720, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
-  const exit = interpolate(local, [local + 80 > 500 ? 170 : 260, 280], [0, -30], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
-  const [kicker, title, sub] = chapters[chapter];
+  const {fps} = useVideoConfig();
+  const intro = spring({frame: Math.max(0, frame - scene.start * FPS), fps, config: {damping: 16, stiffness: 150}});
+  const left = scene.personSide === "left" ? 300 : 34;
+  const width = scene.id === "hook" ? 650 : 390;
+  const x = interpolate(intro, [0, 1], [scene.personSide === "left" ? 760 : -760, 0]);
   return (
     <div style={{
-      position: "absolute", left: 42, top: 190, width: 636, zIndex: 20,
-      transform: `translateX(${enter + exit}px)`,
-      background: PAPER, border: "5px solid " + BLACK, boxShadow: "12px 12px 0 rgba(0,0,0,.75)",
+      position: "absolute", zIndex: 10, left, top: scene.id === "hook" ? 190 : 220, width,
+      transform: `translateX(${x}px)`,
+      background: COLORS.paper, border: `4px solid ${COLORS.ink}`,
+      boxShadow: "12px 14px 0 rgba(17,17,22,.34)",
     }}>
-      <div style={{height: 58, background: BLACK, color: YELLOW, display: "flex", alignItems: "center", padding: "0 24px", fontFamily: "Impact, sans-serif", fontSize: 22, letterSpacing: 2}}>
-        {kicker}
+      <div style={{background: COLORS.ink, color: COLORS.yellow, padding: "14px 18px", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 16, letterSpacing: 2}}>
+        {scene.kicker}
       </div>
-      <div style={{minHeight: 150, padding: "24px 28px 20px", color: BLACK, fontFamily: "Impact, sans-serif", fontSize: 42, lineHeight: 1.05}}>
-        {title}
-      </div>
-      <div style={{margin: "0 22px 22px", background: BLUE, color: "white", padding: "15px 18px", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 19, letterSpacing: 1}}>
-        {sub}
+      <div style={{padding: "22px 24px 24px"}}>
+        <div style={{fontFamily: "Impact, 'Arial Narrow', sans-serif", fontSize: scene.id === "hook" ? 62 : 46, lineHeight: 0.98, fontWeight: 900, letterSpacing: 0.4}}>
+          {scene.title}
+        </div>
+        <div style={{height: 8, width: "100%", background: COLORS.blue, marginTop: 18}} />
+        {children}
       </div>
     </div>
+  );
+}
+
+function PosterOverlay() {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const local = frame - 9 * FPS;
+  const scale = spring({frame: Math.max(0, local), fps, config: {damping: 11, stiffness: 125}});
+  const x = interpolate(local, [0, 16], [260, 0], {extrapolateRight: "clamp"});
+  const opacity = interpolate(local, [0, 8], [0, 1], {extrapolateRight: "clamp"});
+  if (frame < 9 * FPS || frame >= 20 * FPS) return null;
+  return (
+    <div style={{position: "absolute", right: 22, top: 610, zIndex: 12, opacity, transform: `translateX(${x}px) scale(${scale})`, transformOrigin: "bottom right", width: 190, height: 338, padding: 8, background: "white", border: `4px solid ${COLORS.ink}`, boxShadow: "10px 12px 0 rgba(17,17,22,.35)"}}>
+      <Img src={staticFile("coyote-poster.svg")} style={{width: "100%", height: "100%", objectFit: "cover"}} />
+    </div>
+  );
+}
+
+function TimelineArt() {
+  return (
+    <div style={{display: "flex", flexDirection: "column", gap: 12, marginTop: 20}}>
+      {[
+        ["2023", "Completed film shelved"],
+        ["NEXT", "Ketchup Entertainment acquires distribution"],
+        ["NOW", "Theatrical release, then Paramount+"],
+      ].map(([date, text], index) => (
+        <div key={date} style={{display: "flex", alignItems: "center", gap: 12, padding: "11px 12px", background: index === 2 ? COLORS.yellow : "white", border: `2px solid ${COLORS.ink}`, boxShadow: "4px 4px 0 rgba(17,17,22,.15)"}}>
+          <div style={{fontFamily: "Impact, sans-serif", fontSize: 27, minWidth: 75, color: index === 1 ? COLORS.red : COLORS.blue}}>{date}</div>
+          <div style={{fontFamily: "Arial, sans-serif", fontWeight: 800, fontSize: 17, lineHeight: 1.15}}>{text}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SkydanceMark() {
+  return (
+    <div style={{display: "flex", alignItems: "center", gap: 12, background: "#101A37", color: "white", padding: "11px 15px", marginTop: 18, border: "3px solid white", boxShadow: `5px 5px 0 ${COLORS.blue}`}}>
+      <svg width="66" height="48" viewBox="0 0 66 48" aria-hidden="true">
+        <path d="M4 42 23 10l10 17 9-13 20 28Z" fill="none" stroke={COLORS.yellow} strokeWidth="3" />
+        <path d="m23 10 5 9-8 9 13-1 9-13" fill="none" stroke="white" strokeWidth="2" />
+      </svg>
+      <div style={{fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 25, letterSpacing: 2}}>SKYDANCE</div>
+    </div>
+  );
+}
+
+function CorporateArt() {
+  return (
+    <div style={{marginTop: 18}}>
+      <SkydanceMark />
+      <div style={{display: "flex", gap: 9, marginTop: 13}}>
+        <div style={{flex: 1, background: "#172A69", color: "white", padding: 13, textAlign: "center", border: "3px solid white", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 20}}>PARAMOUNT+</div>
+        <div style={{flex: 1, background: "white", padding: 13, textAlign: "center", border: `3px solid ${COLORS.ink}`, fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 18}}>WARNER BROS.<br />DISCOVERY</div>
+      </div>
+      <div style={{marginTop: 12, padding: 12, background: COLORS.yellow, border: `3px solid ${COLORS.ink}`, fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 17, lineHeight: 1.2}}>
+        NICKELODEON + CARTOON NETWORK<br />HBO MAX + PARAMOUNT+
+      </div>
+    </div>
+  );
+}
+
+function FavoriteArt() {
+  return (
+    <div style={{marginTop: 18, background: "#19191F", border: `4px solid ${COLORS.yellow}`, padding: 17, color: "white", boxShadow: "7px 8px 0 rgba(17,17,22,.3)"}}>
+      <div style={{fontFamily: "Georgia, serif", color: COLORS.yellow, fontSize: 18, letterSpacing: 2}}>A THEATRICAL FAVORITE</div>
+      <div style={{fontFamily: "Impact, sans-serif", fontSize: 37, lineHeight: 1, marginTop: 10}}>THE DAY THE EARTH BLEW UP</div>
+      <div style={{fontFamily: "Arial, sans-serif", fontSize: 17, fontWeight: 700, marginTop: 12}}>A big-screen Looney Tunes adventure that really stuck with Trace.</div>
+    </div>
+  );
+}
+
+function BundleArt() {
+  return (
+    <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20}}>
+      <div style={{width: 148, padding: "17px 7px", background: "#172A69", color: "white", textAlign: "center", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 22, border: "3px solid white"}}>PARAMOUNT+</div>
+      <div style={{fontFamily: "Impact, sans-serif", fontSize: 34, color: COLORS.red}}>+</div>
+      <div style={{width: 148, padding: "17px 7px", background: COLORS.ink, color: "white", textAlign: "center", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 22, border: "3px solid white"}}>HBO MAX</div>
+    </div>
+  );
+}
+
+function SceneContent({scene}) {
+  const frame = useCurrentFrame();
+  const seconds = frame / FPS;
+  return (
+    <>
+      <Panel scene={scene}>
+        {scene.id === "hook" && (
+          <div style={{marginTop: 18, background: COLORS.yellow, padding: "12px 15px", border: `3px solid ${COLORS.ink}`, fontFamily: "Arial, sans-serif", fontSize: 21, fontWeight: 900}}>
+            A LOONEY TUNES TWIST FOR THE STREAMING ERA
+          </div>
+        )}
+        {scene.id === "streaming" && (
+          <>
+            <div style={{marginTop: 15, fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 22}}>DECEMBER 18 • PARAMOUNT+</div>
+            <div style={{marginTop: 9, fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2}}>A movie with a wild distribution journey finally gets its streaming moment.</div>
+          </>
+        )}
+        {scene.id === "history" && <TimelineArt />}
+        {scene.id === "ownership" && <CorporateArt />}
+        {scene.id === "ownership" && seconds >= 50 && <BundleArt />}
+        {scene.id === "favorite" && <FavoriteArt />}
+        {scene.id === "future" && (
+          <>
+            <div style={{marginTop: 18, fontFamily: "Georgia, serif", fontSize: 22, lineHeight: 1.25}}>More Looney Tunes projects. Better opportunities for animation. A future worth building.</div>
+            <div style={{marginTop: 18, background: COLORS.blue, color: "white", padding: "12px 16px", fontFamily: "Impact, sans-serif", fontSize: 28, textAlign: "center"}}>DING DING DING!</div>
+          </>
+        )}
+      </Panel>
+      {scene.id === "streaming" && <PosterOverlay />}
+    </>
+  );
+}
+
+function SegmentedPresenter() {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const seconds = frame / fps;
+  const range = PRESENTER_RANGES.find((item) => seconds >= item.start && seconds < item.end);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const matteRef = useRef(null);
+  const keyedRef = useRef(null);
+  const segmenterRef = useRef(null);
+  const [modelReady, setModelReady] = useState(false);
+  const [modelHandle] = useState(() => delayRender("Loading local presenter segmentation model"));
+  const frameHandle = useMemo(() => delayRender(`Preparing presenter frame ${frame}`, {timeoutInMilliseconds: 120000}), [frame]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let segmenter;
+    const load = async () => {
+      try {
+        const wasm = `${staticFile("mediapipe/wasm")}/`;
+        const vision = await FilesetResolver.forVisionTasks(wasm);
+        segmenter = await ImageSegmenter.createFromOptions(vision, {
+          baseOptions: {modelAssetPath: staticFile("selfie_segmenter.tflite"), delegate: "CPU"},
+          runningMode: "IMAGE",
+          outputConfidenceMasks: true,
+          outputCategoryMask: false,
+        });
+        if (cancelled) {
+          segmenter.close();
+          return;
+        }
+        segmenterRef.current = segmenter;
+        setModelReady(true);
+        continueRender(modelHandle);
+      } catch (error) {
+        cancelRender(error);
+      }
+    };
+    load();
+    return () => {
+      cancelled = true;
+      segmenter?.close();
+    };
+  }, [modelHandle]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const video = videoRef.current;
+    if (!canvas || !video) return;
+    const ctx = canvas.getContext("2d", {willReadFrequently: true});
+    let cancelled = false;
+    let loadListener;
+
+    const finish = () => {
+      if (!cancelled) continueRender(frameHandle);
+    };
+    const processFrame = () => {
+      if (cancelled) return;
+      if (range && (!modelReady || !segmenterRef.current)) return;
+      if (!range) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        finish();
+        return;
+      }
+      try {
+        const result = segmenterRef.current.segment(video);
+        const labels = segmenterRef.current.getLabels();
+        const personIndex = labels.findIndex((label) => /person|foreground/i.test(label));
+        const masks = result.confidenceMasks || [];
+        const mask = masks[personIndex >= 0 ? personIndex : masks.length - 1];
+        if (!mask) throw new Error("The person-segmentation model returned no foreground mask.");
+
+        const matte = matteRef.current || document.createElement("canvas");
+        matte.width = mask.width;
+        matte.height = mask.height;
+        matteRef.current = matte;
+        const matteContext = matte.getContext("2d", {willReadFrequently: true});
+        const matteImage = matteContext.createImageData(mask.width, mask.height);
+        const confidence = mask.getAsFloat32Array();
+        for (let index = 0; index < confidence.length; index += 1) {
+          const value = Math.max(0, Math.min(1, (confidence[index] - 0.12) / 0.74));
+          const x = index % mask.width;
+          const y = Math.floor(index / mask.width);
+          const edge = Math.min(1, x / 8, (mask.width - 1 - x) / 8, y / 6, (mask.height - 1 - y) / 4);
+          const alpha = Math.round(value * value * (3 - 2 * value) * edge * 255);
+          const pixel = index * 4;
+          matteImage.data[pixel] = 255;
+          matteImage.data[pixel + 1] = 255;
+          matteImage.data[pixel + 2] = 255;
+          matteImage.data[pixel + 3] = alpha;
+        }
+        matteContext.putImageData(matteImage, 0, 0);
+
+        const keyed = keyedRef.current || document.createElement("canvas");
+        keyed.width = 720;
+        keyed.height = 1280;
+        keyedRef.current = keyed;
+        const keyedContext = keyed.getContext("2d", {willReadFrequently: true});
+        keyedContext.clearRect(0, 0, keyed.width, keyed.height);
+        keyedContext.drawImage(video, 0, 0, keyed.width, keyed.height);
+        keyedContext.globalCompositeOperation = "destination-in";
+        keyedContext.drawImage(matte, 0, 0, keyed.width, keyed.height);
+        keyedContext.globalCompositeOperation = "source-over";
+        masks.forEach((item) => item.close());
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(keyed, 0, 300, 720, 980, 0, 0, canvas.width, canvas.height);
+        finish();
+      } catch (error) {
+        cancelRender(error);
+      }
+    };
+
+    const seek = () => {
+      if (cancelled) return;
+      if (!range) {
+        processFrame();
+        return;
+      }
+      if (!modelReady || !segmenterRef.current) return;
+      if (video.readyState < 2) {
+        loadListener = () => seek();
+        video.addEventListener("loadeddata", loadListener, {once: true});
+        return;
+      }
+      const target = Math.min(frame / fps, 79.85);
+      if (Math.abs(video.currentTime - target) < 1 / (fps * 2) && !video.seeking) {
+        processFrame();
+        return;
+      }
+      video.currentTime = target;
+      const waitForSeek = () => {
+        if (cancelled) return;
+        if (video.readyState >= 2 && !video.seeking && Math.abs(video.currentTime - target) < 1 / (fps * 2)) {
+          processFrame();
+          return;
+        }
+        requestAnimationFrame(waitForSeek);
+      };
+      requestAnimationFrame(waitForSeek);
+    };
+
+    seek();
+    return () => {
+      cancelled = true;
+      if (loadListener) video.removeEventListener("loadeddata", loadListener);
+    };
+  }, [frame, frameHandle, fps, modelReady, range]);
+
+  const enter = range ? interpolate(seconds, [range.start, range.start + 0.55], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}) : 0;
+  const leave = range ? interpolate(seconds, [range.end - 0.55, range.end], [1, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}) : 0;
+  const visible = Math.min(enter, leave);
+  const direction = range?.side === "left" ? -1 : 1;
+  const targetX = direction * (direction < 0 ? 240 : 300);
+  const offscreenX = direction * 820;
+  const x = interpolate(visible, [0, 1], [offscreenX, targetX]);
+  const scale = 0.98 + Math.sin(seconds * 1.7) * 0.003;
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        src={staticFile("presenter.mp4")}
+        muted
+        playsInline
+        preload="auto"
+        style={{position: "absolute", width: 2, height: 2, left: -10, top: -10, opacity: 0, pointerEvents: "none"}}
+      />
+      <div style={{
+        position: "absolute", zIndex: 25, left: 0, bottom: 0, width: 720, height: 980, overflow: "hidden",
+        opacity: visible,
+        transform: `translate(${x}px, -10px) scale(${scale})`,
+        transformOrigin: "bottom center",
+        filter: "drop-shadow(0 10px 14px rgba(0,0,0,.25))",
+      }}>
+        <canvas ref={canvasRef} width={720} height={980} style={{position: "absolute", left: 0, top: 0, width: 720, height: 980}} />
+      </div>
+    </>
   );
 }
 
 function CaptionBox() {
   const frame = useCurrentFrame();
   const seconds = frame / FPS;
-  const current = captions.find(([start, end]) => seconds >= start && seconds < end);
+  const current = CAPTIONS.find(([start, end]) => seconds >= start && seconds < end);
   if (!current) return null;
-  const [, , text] = current;
-  const localStart = current[0] * FPS;
-  const age = frame - localStart;
-  const y = interpolate(age, [0, 8], [50, 0], {extrapolateRight: "clamp"});
+  const age = frame - current[0] * FPS;
+  const y = interpolate(age, [0, 10], [35, 0], {extrapolateRight: "clamp"});
   return (
     <div style={{
-      position: "absolute", left: 44, right: 44, bottom: 82, zIndex: 40,
+      position: "absolute", zIndex: 40, bottom: 66, left: 32, right: 32,
       transform: `translateY(${y}px)`,
-      background: "rgba(5,5,8,.92)", borderLeft: `12px solid ${YELLOW}`,
-      color: "white", padding: "20px 24px", textAlign: "left",
-      fontFamily: "Arial, sans-serif", fontSize: 32, lineHeight: 1.12, fontWeight: 900,
-      boxShadow: "0 10px 30px rgba(0,0,0,.45)",
+      padding: "17px 20px", minHeight: 74, boxSizing: "border-box",
+      background: "rgba(17,17,22,.94)", borderLeft: `10px solid ${COLORS.yellow}`,
+      color: "white", fontFamily: "Arial, sans-serif", fontWeight: 800, fontSize: 24, lineHeight: 1.2,
+      boxShadow: "0 8px 20px rgba(0,0,0,.25)",
     }}>
-      {text}
+      {current[2]}
     </div>
   );
 }
 
-function Hook() {
+function ChapterWipe() {
   const frame = useCurrentFrame();
-  if (frame < 20 || frame > 310) return null;
-  const y = interpolate(frame, [20, 42], [-200, 0], {extrapolateRight: "clamp"});
+  const boundary = SCENES.slice(1).find((scene) => Math.abs(frame - scene.start * FPS) <= 9);
+  if (!boundary) return null;
+  const local = frame - boundary.start * FPS;
+  const width = interpolate(local, [-9, 0, 9], [0, 720, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
   return (
-    <AbsoluteFill style={{zIndex: 25, alignItems: "center", justifyContent: "center"}}>
-      <div style={{transform: `translateY(${y}px)`, textAlign: "center", color: YELLOW, WebkitTextStroke: "3px black", fontFamily: "Impact, sans-serif", fontSize: 76, lineHeight: .92, textShadow: "8px 8px 0 black"}}>
-        LOONEY TUNES<br />ON PARAMOUNT+
-      </div>
-    </AbsoluteFill>
+    <div style={{position: "absolute", zIndex: 35, top: 600, left: 0, height: 22, width, background: COLORS.yellow, borderTop: `4px solid ${COLORS.ink}`, borderBottom: `4px solid ${COLORS.ink}`}} />
   );
 }
 
-function CoyoteVsAcme() {
+function ProgressFooter() {
   const frame = useCurrentFrame();
+  const progress = frame / (FPS * DURATION_SECONDS);
   return (
-    <AbsoluteFill style={{background: "#111827", overflow: "hidden", fontFamily: "Arial, sans-serif"}}>
-      <Audio src={staticFile("body.mp4")} volume={1} />
-      <Video
-        src={staticFile("coyote-vs-acme-paramount-plus.mp4")}
-        startFrom={0}
-        muted
-        style={{width: "100%", height: "100%", objectFit: "cover", filter: "brightness(.72) saturate(.9)"}}
-        volume={0}
-      />
-      <div style={{position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(20,35,255,.12), rgba(5,5,8,.05) 55%, rgba(5,5,8,.92))"}} />
-      <ChromaKeyVideo />
-      <Hook />
-      <ChapterCard />
+    <div style={{position: "absolute", zIndex: 50, bottom: 0, left: 0, right: 0, height: 32, background: COLORS.ink, borderTop: `5px solid ${COLORS.yellow}`, color: "white", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 24px", fontFamily: "Arial, sans-serif", fontSize: 13, fontWeight: 900, letterSpacing: 1}}>
+      <span>TRACE THE RATER • ANIMATION DESERVES A FUTURE</span>
+      <span>{Math.floor(progress * 100)}%</span>
+      <div style={{position: "absolute", left: 0, top: -5, height: 5, width: `${progress * 100}%`, background: COLORS.blue}} />
+    </div>
+  );
+}
+
+export function CoyoteVsAcme() {
+  const frame = useCurrentFrame();
+  const scene = sceneAt(frame / FPS);
+  return (
+    <AbsoluteFill style={{backgroundColor: COLORS.paper, overflow: "hidden", fontFamily: "Arial, sans-serif"}}>
+      <Audio src={staticFile("narration.mp4")} />
+      <PaperBackdrop scene={scene} />
+      <BrandHeader />
+      <SceneContent scene={scene} />
+      <SegmentedPresenter />
       <CaptionBox />
-      <LogoHeader />
-      <div style={{position: "absolute", left: 0, right: 0, bottom: 0, height: 44, zIndex: 50, background: YELLOW, borderTop: `5px solid ${BLACK}`, display: "flex", alignItems: "center", justifyContent: "center", color: BLACK, fontFamily: "Impact, sans-serif", fontSize: 18, letterSpacing: 2}}>
-        @TRACETHERATER • MEDIA • FILM • TELEVISION
-      </div>
+      <ChapterWipe />
+      <ProgressFooter />
     </AbsoluteFill>
   );
 }
-
-const Root = () => (
-  <CoyoteVsAcme />
-);
-
-export {CoyoteVsAcme};
