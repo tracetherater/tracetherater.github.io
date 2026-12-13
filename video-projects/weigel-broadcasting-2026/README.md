@@ -16,9 +16,11 @@ npm run render
 
 The rendered file is `out/weigel-broadcasting.mp4` (1280×720, 30 fps). Scene and caption timing is estimated proportionally from the supplied script's word counts against the 457.27-second recording; verify timing in preview before publishing.
 
+The YouTube thumbnail is rendered to `out/weigel-broadcasting-youtube-thumbnail.png` at 1280×720.
+
 ## Images and attribution
 
-The downloaded photographs are illustrative contextual stills, not depictions of Weigel facilities, broadcasts, or network content unless the label says otherwise. They are cropped, color-treated, and animated in the edit. The image-credit slate and the fuller links below identify the source and license for each image.
+The downloaded photographs are illustrative contextual stills, not depictions of Weigel facilities, broadcasts, or network content unless the label says otherwise. They are cropped, color-treated, and animated in the edit and thumbnail. The image-credit slate and the fuller links below identify the source and license for each image.
 
 | Asset | Credit | License and source |
 | --- | --- | --- |
