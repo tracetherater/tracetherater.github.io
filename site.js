@@ -350,7 +350,9 @@ const root=document.documentElement;
 const key='ttr-theme';
 function apply(theme){
   root.dataset.ttrTheme=themes.includes(theme)?theme:'blue';
-
+  root.dispatchEvent(new CustomEvent('ttr-theme-change',{
+    detail:{theme:root.dataset.ttrTheme}
+  }));
 }
 let saved;
 try{saved=localStorage.getItem(key);}catch{}
@@ -380,29 +382,36 @@ window.addEventListener('storage',event=>{
 });
 })();
 
-/* Use the supplied white-lettered artwork on dark surfaces. */
+/* Swap the supplied logo artwork to match the selected page color mode. */
 (()=>{
- const asset='/assets/trace-logo-white-horizontal.png';
- document.querySelectorAll('.ttr-banner>a,.ttr-home').forEach(link=>{
-   const logo=document.createElement('span');
-   logo.className='ttr-dark-logo';
-   logo.setAttribute('role','img');
-   logo.setAttribute('aria-label','Trace The Rater — Media & Lifestyle Journalism');
-   const horizontal=document.createElement('img');
-   horizontal.src=asset;horizontal.alt='';horizontal.width=1842;horizontal.height=835;
-   horizontal.className='ttr-dark-horizontal';
-   logo.append(horizontal);
-   if(link.closest('.ttr-banner')){
-     const vertical=document.createElement('span');
-     vertical.className='ttr-dark-vertical';
-     ['emblem','lettering'].forEach(part=>{
-       const crop=document.createElement('span');crop.className='ttr-dark-'+part;
-       const image=document.createElement('img');image.src=asset;image.alt='';crop.append(image);vertical.append(crop);
-     });
-     logo.append(vertical);
+'use strict';
+const blackHorizontal='/assets/trace-logo-horizontal.png';
+const blackVertical='/assets/trace-logo-vertical.png';
+const whiteHorizontal='/assets/trace-logo-white-horizontal.png';
+
+function updateLogos(theme){
+ const dark=theme==='black';
+ document.querySelectorAll('.ttr-banner picture').forEach(picture=>{
+   const source=picture.querySelector('source');
+   const image=picture.querySelector('img');
+   if(source) source.srcset=dark?whiteHorizontal:blackVertical;
+   if(image){
+     image.src=dark?whiteHorizontal:blackHorizontal;
+     image.width=dark?1842:1620;
+     image.height=dark?835:751;
    }
-   link.append(logo);
  });
+ document.querySelectorAll('.ttr-home img').forEach(image=>{
+   image.src=dark?whiteHorizontal:blackHorizontal;
+   image.width=dark?1842:1620;
+   image.height=dark?835:751;
+ });
+}
+
+updateLogos(document.documentElement.dataset.ttrTheme);
+document.documentElement.addEventListener('ttr-theme-change',event=>{
+ updateLogos(event.detail.theme);
+});
 })();
 
 /* Register the installable website when it is served over HTTPS. */
