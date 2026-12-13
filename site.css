@@ -226,6 +226,7 @@ html .ttr-banner::before{background:var(--ttr-surface)}
 html .ttr-banner>a,html[data-ttr-theme="black"] .ttr-banner>a{width:min(820px,100%);background:#fff;border-radius:12px;padding:18px}
 .ttr-banner picture{display:block}
 html .ttr-banner img,html .ttr-home img{aspect-ratio:auto;height:auto;object-fit:contain}
+html:not([data-ttr-theme="black"]) .ttr-banner picture img,html:not([data-ttr-theme="black"]) .ttr-home>img{display:block;background-color:#fff}
 html .ttr-home,html[data-ttr-theme="black"] .ttr-home{flex:0 1 280px;background:#fff;padding:8px 12px;border-radius:10px}
 html .ttr-home img{width:100%}
 @media(max-width:600px){
