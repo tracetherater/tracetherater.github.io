@@ -8,6 +8,7 @@
     "start": "node scripts/prepare-media.cjs && remotion studio src/index-root.jsx",
     "render": "node scripts/prepare-media.cjs && remotion render src/index-root.jsx CartoonChristmasSpecials out/TTR-Cartoon-Christmas-Specials.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709",
     "render:preview": "node scripts/prepare-media.cjs && remotion still src/index-root.jsx CartoonChristmasSpecials out/preview.png --frame=300",
+    "render:thumbnail": "remotion still src/index-root.jsx ChristmasThumbnail out/TTR-Cartoon-Christmas-Thumbnail.png --frame=0",
     "upgrade": "npm install remotion@latest @remotion/cli@latest @remotion/media-utils@latest"
   },
   "type": "commonjs",

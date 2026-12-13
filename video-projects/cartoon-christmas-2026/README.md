@@ -15,7 +15,9 @@ The music bed and holiday sound effects are synthesized locally by `scripts/prep
 ```powershell
 npm install
 npm run render:preview
+npm run render:thumbnail
 npm run render
 ```
 
 The final H.264 MP4 with AAC audio is `out/TTR-Cartoon-Christmas-Specials.mp4`. The editable composition is in `src/`; scene timing and visual-use notes are in `storyboard.json`.
+The original 1280×720 YouTube thumbnail is `out/TTR-Cartoon-Christmas-Thumbnail.png`; its editable Remotion composition is `src/thumbnail.jsx`.
