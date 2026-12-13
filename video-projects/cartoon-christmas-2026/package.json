@@ -1,0 +1,20 @@
+{
+  "name": "cartoon-christmas-specials-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 16:9 Remotion video about the magic of animated Christmas specials.",
+  "main": "src/index.jsx",
+  "scripts": {
+    "start": "node scripts/prepare-media.cjs && remotion studio src/index-root.jsx",
+    "render": "node scripts/prepare-media.cjs && remotion render src/index-root.jsx CartoonChristmasSpecials out/TTR-Cartoon-Christmas-Specials.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709",
+    "render:preview": "node scripts/prepare-media.cjs && remotion still src/index-root.jsx CartoonChristmasSpecials out/preview.png --frame=300",
+    "upgrade": "npm install remotion@latest @remotion/cli@latest @remotion/media-utils@latest"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "ffmpeg-static": "^5.3.0",
+    "remotion": "^4.0.549"
+  }
+}

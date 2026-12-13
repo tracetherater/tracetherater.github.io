@@ -1,0 +1,24 @@
+{
+  "title": "Cartoon Christmas Specials: The Holiday Magic That Never Gets Old!",
+  "format": "16:9",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "narrationDurationSeconds": 339.456,
+  "openingSeconds": 4,
+  "closingSeconds": 16.544,
+  "totalDurationSeconds": 360,
+  "visualPolicy": "Original Remotion vector artwork only. No copyrighted show footage, character likenesses, promotional images, or third-party music.",
+  "sceneTiming": "Ten editorial scenes map to the complete measured narration using normalized weights.",
+  "scenes": [
+    "Opening and holiday nostalgia",
+    "A Charlie Brown Christmas (1965)",
+    "How the Grinch Stole Christmas! (1966)",
+    "Mickey's Christmas Carol (1983)",
+    "Mickey's Once Upon a Christmas",
+    "Animaniacs Christmas episodes",
+    "The Simpsons Christmas episodes",
+    "Classic television animation and holiday history",
+    "Modern streaming and enduring nostalgia",
+    "Christmas montage and TTR closing"
+  ]
+}
