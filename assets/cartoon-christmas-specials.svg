@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">Cartoon Christmas Specials: The Holiday Magic That Never Gets Old!</title>
+  <desc id="description">An original winter-night illustration with a vintage television, snowy rooftops, and holiday lights.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop offset="0" stop-color="#071426"/>
+      <stop offset="1" stop-color="#123d60"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="0" y2="1">
+      <stop offset="0" stop-color="#336d86"/>
+      <stop offset="1" stop-color="#122d46"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <path d="M0 74Q170 122 345 74T690 75T1035 66T1250 90" fill="none" stroke="#30485d" stroke-width="8"/>
+  <g stroke="#c1b893" stroke-width="4">
+    <path d="M85 94v18M243 100v20M402 83v21M563 94v20M726 88v20M889 80v23M1050 83v21"/>
+  </g>
+  <g>
+    <circle cx="85" cy="125" r="13" fill="#ec5757"/><circle cx="243" cy="132" r="13" fill="#ffd84d"/>
+    <circle cx="402" cy="111" r="13" fill="#65cfa5"/><circle cx="563" cy="122" r="13" fill="#318adb"/>
+    <circle cx="726" cy="116" r="13" fill="#ec5757"/><circle cx="889" cy="108" r="13" fill="#ffd84d"/>
+    <circle cx="1050" cy="111" r="13" fill="#65cfa5"/>
+    <g fill="#fff2a1" opacity=".55" filter="url(#glow)">
+      <circle cx="85" cy="125" r="17"/><circle cx="243" cy="132" r="17"/><circle cx="402" cy="111" r="17"/>
+      <circle cx="563" cy="122" r="17"/><circle cx="726" cy="116" r="17"/><circle cx="889" cy="108" r="17"/><circle cx="1050" cy="111" r="17"/>
+    </g>
+  </g>
+  <g fill="#fff" opacity=".8">
+    <circle cx="80" cy="235" r="3"/><circle cx="190" cy="190" r="4"/><circle cx="330" cy="265" r="3"/>
+    <circle cx="680" cy="207" r="4"/><circle cx="1000" cy="208" r="3"/><circle cx="1125" cy="300" r="4"/>
+  </g>
+  <path d="M0 505l134-116 130 116 138-158 151 158v170H0z" fill="#193750" stroke="#b6dff0" stroke-width="5"/>
+  <path d="M0 503l134-116 130 116 138-158 151 158" fill="none" stroke="#fff9e9" stroke-width="9"/>
+  <path d="M510 502l153-122 150 122 131-101 158 101v173H510z" fill="#102c43" stroke="#b6dff0" stroke-width="5"/>
+  <path d="M510 502l153-122 150 122 131-101 158 101" fill="none" stroke="#fff9e9" stroke-width="9"/>
+  <g fill="#ffd84d">
+    <rect x="95" y="472" width="27" height="44" rx="3"/><rect x="220" y="492" width="25" height="35" rx="3"/>
+    <rect x="650" y="455" width="28" height="45" rx="3"/><rect x="919" y="483" width="25" height="38" rx="3"/>
+    <rect x="1062" y="478" width="25" height="39" rx="3"/>
+  </g>
+  <g transform="translate(78 280)">
+    <rect x="0" y="0" width="480" height="278" rx="36" fill="#9e8a70" stroke="#071426" stroke-width="17"/>
+    <rect x="25" y="24" width="376" height="224" rx="86" fill="url(#screen)" stroke="#071426" stroke-width="12"/>
+    <path d="M48 204l79-76 62 45 65-63 127 106v24H48z" fill="#adc9cd"/>
+    <path d="M48 209l78-46 65 34 63-20 127 44v27H48z" fill="#eaf4ef"/>
+    <circle cx="102" cy="79" r="23" fill="#ffd84d"/>
+    <path d="M435 90h22M435 125h22M435 160h22" stroke="#463d33" stroke-width="10" stroke-linecap="round"/>
+    <path d="M93 286h291" stroke="#d3b88a" stroke-width="18" stroke-linecap="round"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-weight="900">
+    <text x="620" y="285" fill="#ffd84d" font-size="21" letter-spacing="5">TRACE THE RATER PRESENTS</text>
+    <text x="615" y="366" fill="#fffaf0" font-size="63" letter-spacing="1">CARTOON</text>
+    <text x="615" y="438" fill="#fffaf0" font-size="63" letter-spacing="1">CHRISTMAS</text>
+    <text x="618" y="492" fill="#b9e6ff" font-size="24" letter-spacing="3">THE HOLIDAY MAGIC THAT NEVER GETS OLD</text>
+  </g>
+  <rect x="612" y="526" width="466" height="8" fill="#0878dc"/>
+  <g fill="#fff" opacity=".72">
+    <circle cx="73" cy="616" r="4"/><circle cx="300" cy="589" r="3"/><circle cx="544" cy="635" r="4"/>
+    <circle cx="826" cy="604" r="3"/><circle cx="1114" cy="628" r="4"/>
+  </g>
+</svg>
