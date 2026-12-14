@@ -1,0 +1,20 @@
+{
+  "name": "clipse-hell-hath-no-fury-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A vertical Trace The Rater album review with a presenter cutout, captions, and original music.",
+  "main": "src/index.jsx",
+  "scripts": {
+    "start": "node scripts/prepare-media.cjs && remotion studio src/index-root.jsx",
+    "render": "node scripts/prepare-media.cjs && remotion render src/index-root.jsx ClipseAlbumReview out/clipse-hell-hath-no-fury.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709 --concurrency=4 --timeout=120000 --offthreadvideo-video-threads=8",
+    "render:preview": "node scripts/prepare-media.cjs && remotion still src/index-root.jsx ClipseAlbumReview out/preview.png --frame=900"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "ffmpeg-static": "^5.3.0",
+    "remotion": "^4.0.549"
+  }
+}

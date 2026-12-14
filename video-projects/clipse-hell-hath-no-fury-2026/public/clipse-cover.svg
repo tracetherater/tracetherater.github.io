@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#f2e7d0"/>
+      <stop offset="1" stop-color="#d8c3a0"/>
+    </linearGradient>
+    <pattern id="grain" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M1 3h2m5 7h3m-8 2h1m8-9h2" stroke="#291d18" stroke-opacity=".14"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="960" fill="#171414"/>
+  <path d="M0 0h720v735L0 890z" fill="url(#paper)"/>
+  <path d="M0 0h720v735L0 890z" fill="url(#grain)"/>
+  <path d="M40 42h640v7H40zm0 15h640v2H40z" fill="#211915"/>
+  <text x="54" y="115" fill="#c52929" font-family="Arial,sans-serif" font-size="25" font-weight="900" letter-spacing="7">THE RAP DESK • ARCHIVE EDITION</text>
+  <text x="40" y="280" fill="#191514" font-family="Georgia,serif" font-size="100" font-weight="900" letter-spacing="-8">HELL</text>
+  <text x="40" y="390" fill="#191514" font-family="Georgia,serif" font-size="100" font-weight="900" letter-spacing="-8">HATH NO</text>
+  <text x="40" y="500" fill="#c52929" font-family="Georgia,serif" font-size="100" font-weight="900" letter-spacing="-8">FURY</text>
+  <path d="m493 153 126 36-36 128-126-36z" fill="#c52929"/>
+  <text x="516" y="222" fill="#fff4dd" font-family="Arial,sans-serif" font-size="24" font-weight="900" transform="rotate(16 516 222)">CLIPSE</text>
+  <text x="516" y="253" fill="#fff4dd" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3" transform="rotate(16 516 253)">2006 • VA</text>
+  <path d="M44 552h630v4H44zM44 563h630v2H44z" fill="#191514"/>
+  <text x="49" y="615" fill="#191514" font-family="Courier New,monospace" font-size="25" font-weight="700" letter-spacing="3">A PERFECT SCORE, TRACK BY TRACK</text>
+  <text x="49" y="664" fill="#191514" font-family="Courier New,monospace" font-size="21">PHARRELL WILLIAMS • THE NEPTUNES</text>
+  <path d="M0 800 720 655v305H0z" fill="#191514"/>
+  <text x="50" y="865" fill="#f2e7d0" font-family="Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="10">100 / 100</text>
+  <text x="54" y="915" fill="#f2e7d0" font-family="Courier New,monospace" font-size="19" letter-spacing="4">TRACE THE RATER • ALBUM FILE 006</text>
+</svg>
