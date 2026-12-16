@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "subject": "Trace The Rater logo",
+      "category": "logos",
+      "status": "ready",
+      "path": "trace-the-rater-logo.png",
+      "source": "Repository brand asset at assets/trace-the-rater-logo.png",
+      "license": "Creator-owned Trace The Rater branding",
+      "attribution": "Trace The Rater",
+      "usedIn": ["opening", "closing"]
+    }
+  ],
+  "visualPolicy": "Represent named properties with editorial typography and diagrams unless rights-cleared artwork is supplied; do not create imitation character art or posters."
+}

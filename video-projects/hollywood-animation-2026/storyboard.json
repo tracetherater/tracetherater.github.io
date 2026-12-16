@@ -1,0 +1,23 @@
+{
+  "title": "Hollywood's Animation Experiment: Why Are Live-Action Franchises Becoming Cartoons?",
+  "format": "16:9",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "openingSeconds": 4,
+  "closingSeconds": 3,
+  "narrationDurationSeconds": "Measured from the supplied recording at render preparation",
+  "sceneTiming": "Chapter boundaries and script captions are proportionally estimated from narration word counts.",
+  "visualPolicy": "Original editorial graphics and typography; no unlicensed show artwork or imitation posters.",
+  "scenes": [
+    "The live-action to animation experiment",
+    "Ted: a franchise returns in animated form",
+    "The production economics behind the format",
+    "What animation makes possible",
+    "Familiar characters, different performances",
+    "Animated stories inside established universes",
+    "The business logic of recognizable properties",
+    "Why familiarity is not enough",
+    "Animation as a distinct storytelling medium",
+    "The future of live-action and animation"
+  ]
+}

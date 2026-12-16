@@ -18,6 +18,12 @@ video-projects/cartoon-christmas-2026/public/narration-duration.json
 video-projects/cartoon-christmas-2026/public/holiday-score.wav
 video-projects/cartoon-christmas-2026/public/holiday-fx.wav
 video-projects/cartoon-christmas-2026/out/
+video-projects/hollywood-animation-2026/node_modules/
+video-projects/hollywood-animation-2026/private-media/
+video-projects/hollywood-animation-2026/public/narration.wav
+video-projects/hollywood-animation-2026/public/score.wav
+video-projects/hollywood-animation-2026/public/narration-duration.json
+video-projects/hollywood-animation-2026/out/
 video-projects/clipse-hell-hath-no-fury-2026/node_modules/
 video-projects/clipse-hell-hath-no-fury-2026/private-media/
 video-projects/clipse-hell-hath-no-fury-2026/work/
