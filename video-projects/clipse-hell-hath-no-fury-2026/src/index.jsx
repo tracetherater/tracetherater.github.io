@@ -16,6 +16,7 @@ import {
 import {useAudioData} from "@remotion/media-utils";
 import {FilesetResolver, ImageSegmenter} from "@mediapipe/tasks-vision";
 import audioMetadata from "../public/narration-duration.json";
+import assetManifest from "../asset-manifest.json";
 
 export const FPS = 30;
 export const NARRATION_SECONDS = audioMetadata.durationSeconds;
@@ -250,14 +251,72 @@ function BrandHeader() {
   );
 }
 
+function EditorialAlbumCard() {
+  return (
+    <div style={{
+      width: "100%", height: 275, padding: 18, boxSizing: "border-box",
+      display: "flex", flexDirection: "column", justifyContent: "space-between",
+      color: C.ink, background: `linear-gradient(145deg, ${C.paper}, #dfceb0)`,
+      border: `2px solid ${C.ink}`,
+    }}>
+      <div style={{font: "900 9px Arial,sans-serif", letterSpacing: 1.4, color: C.red}}>TRACE THE RATER • EDITORIAL REVIEW</div>
+      <div style={{font: "900 30px/.98 Georgia,serif", letterSpacing: -1}}>
+        HELL<br />HATH NO<br /><span style={{color: C.red}}>FURY</span>
+      </div>
+      <div style={{font: "700 9px/1.4 'Courier New',monospace", letterSpacing: 1}}>
+        CLIPSE • 2006<br />ALBUM ART NOT PROVIDED
+      </div>
+    </div>
+  );
+}
+
+function ProducerPhotoCard({chapter, frame}) {
+  const {fps} = useVideoConfig();
+  const age = Math.max(0, frame - chapter.start * fps);
+  const pop = spring({frame: age, fps, config: {damping: 13, stiffness: 145}});
+  const people = [
+    {name: "Pharrell Williams", subject: "Pharrell Williams"},
+    {name: "Kanye West", subject: "Kanye West"},
+  ];
+  return (
+    <div style={{
+      position: "absolute", zIndex: 24, right: 39, top: 500, width: 205,
+      padding: 9, background: C.paper, border: `3px solid ${C.ink}`,
+      boxShadow: "9px 10px 0 rgba(0,0,0,.42)",
+      transform: `translateX(${interpolate(pop, [0, 1], [70, 0])}px) scale(${0.91 + pop * 0.09})`,
+      opacity: pop,
+    }}>
+      {people.map((person) => {
+        const image = assetManifest.assets.find((asset) => asset.subject === person.subject);
+        const hasPhoto = image?.status === "ready";
+        return (
+          <div key={person.name} style={{height: 128, marginBottom: 8, display: "grid", placeItems: "center", overflow: "hidden", background: C.ink, border: `1px solid ${C.ink}`, color: C.paper}}>
+            {hasPhoto ? (
+              <Img src={staticFile(image.path)} style={{width: "100%", height: "100%", objectFit: "cover"}} />
+            ) : (
+              <div style={{textAlign: "center", font: "900 17px/1.1 Georgia,serif"}}>
+                {person.name}
+                <div style={{marginTop: 7, font: "700 8px Arial,sans-serif", letterSpacing: 1}}>EDITORIAL TEXT • NO PHOTO</div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div style={{color: C.ink, font: "900 9px 'Courier New',monospace", letterSpacing: 1}}>PRODUCER COMPARISON • TRACE THE RATER</div>
+    </div>
+  );
+}
+
 function AlbumCard({chapter, frame}) {
   const {fps} = useVideoConfig();
   const age = Math.max(0, frame - chapter.start * fps);
   const pop = spring({frame: age, fps, config: {damping: 13, stiffness: 145}});
   const x = interpolate(pop, [0, 1], [70, 0]);
-  const cover = chapter.id === "nightmares" || chapter.id === "deep-cuts"
-    ? "images/pusha-t.jpg"
-    : "clipse-cover.svg";
+  const isPortrait = chapter.id === "nightmares" || chapter.id === "deep-cuts";
+  const image = isPortrait
+    ? assetManifest.assets.find((asset) => asset.subject === "Pusha T at the Pitchfork Music Festival (2007)")
+    : assetManifest.assets.find((asset) => asset.subject === "Clipse, Hell Hath No Fury (2006) album artwork");
+  const hasImage = image?.status === "ready";
   const rotation = chapter.id === "nightmares" ? 3 : -2;
   return (
     <div style={{
@@ -267,9 +326,17 @@ function AlbumCard({chapter, frame}) {
       transform: `translateX(${x}px) rotate(${rotation}deg) scale(${0.91 + pop * 0.09})`,
       opacity: interpolate(pop, [0, 1], [0, 1]),
     }}>
-      <Img src={staticFile(cover)} style={{width: "100%", height: 275, objectFit: "cover", display: "block", filter: chapter.id === "nightmares" || chapter.id === "deep-cuts" ? "saturate(.82) contrast(1.05)" : "none"}} />
+      {hasImage ? (
+        <Img
+          src={staticFile(image.path)}
+          style={{
+            width: "100%", height: 275, objectFit: isPortrait ? "cover" : "contain",
+            display: "block", filter: isPortrait ? "saturate(.82) contrast(1.05)" : "none",
+          }}
+        />
+      ) : <EditorialAlbumCard />}
       <div style={{padding: "8px 5px 3px", color: C.ink, font: "900 10px/1.3 'Courier New',monospace", letterSpacing: 1}}>
-        {chapter.id === "nightmares" || chapter.id === "deep-cuts" ? "PUSHA T • CLIPSE" : "HELL HATH NO FURY"}
+        {isPortrait ? "PUSHA T • CLIPSE" : hasImage ? "CLIPSE • HELL HATH NO FURY" : "EDITORIAL CARD • NOT ALBUM ART"}
       </div>
     </div>
   );
@@ -295,7 +362,8 @@ function ChapterGraphic({chapter}) {
         <div style={{height: 6, background: chapter.accent, margin: "13px 0 10px"}} />
         <div style={{font: "700 16px/1.3 Georgia,serif"}}>{chapter.deck}</div>
       </div>
-      {chapter.id !== "outro" && <AlbumCard chapter={chapter} frame={frame} />}
+      {chapter.id === "the-producer" && <ProducerPhotoCard chapter={chapter} frame={frame} />}
+      {chapter.id !== "outro" && chapter.id !== "the-producer" && <AlbumCard chapter={chapter} frame={frame} />}
       <div style={{
         position: "absolute", zIndex: 29, left: 36, right: 38, top: 825,
         display: "flex", flexDirection: "column", gap: 8,
@@ -538,11 +606,18 @@ function EndCard() {
   const age = Math.max(0, frame - Math.floor(NARRATION_SECONDS * FPS));
   const {fps} = useVideoConfig();
   const entrance = spring({frame: age, fps, config: {damping: 12, stiffness: 130}});
+  const albumArtwork = assetManifest.assets.find((asset) => asset.subject === "Clipse, Hell Hath No Fury (2006) album artwork");
   return (
     <AbsoluteFill style={{zIndex: 70, justifyContent: "center", alignItems: "center", background: C.ink, color: C.paper, textAlign: "center", padding: 50, boxSizing: "border-box"}}>
       <div style={{position: "absolute", inset: 24, border: `2px solid ${C.paper}`, opacity: 0.38}} />
       <div style={{transform: `scale(${interpolate(entrance, [0, 1], [0.82, 1])})`, opacity: entrance}}>
-        <Img src={staticFile("clipse-cover.svg")} style={{width: 220, height: 293, objectFit: "cover", border: `7px solid ${C.paper}`, boxShadow: `10px 12px 0 ${C.red}`}} />
+        {albumArtwork?.status === "ready" ? (
+          <Img src={staticFile(albumArtwork.path)} style={{width: 220, height: 293, objectFit: "contain", border: `7px solid ${C.paper}`, boxShadow: `10px 12px 0 ${C.red}`}} />
+        ) : (
+          <div style={{width: 220, height: 293, border: `7px solid ${C.paper}`, boxShadow: `10px 12px 0 ${C.red}`}}>
+            <EditorialAlbumCard />
+          </div>
+        )}
         <div style={{marginTop: 30, font: "900 42px/1 Impact,Arial,sans-serif", letterSpacing: 2}}>WHAT'S YOUR RATING?</div>
         <div style={{marginTop: 13, color: C.yellow, font: "900 17px 'Courier New',monospace", letterSpacing: 2}}>TRACE THE RATER • ALBUM REVIEW</div>
         <div style={{margin: "24px auto 0", width: 520, borderTop: `2px solid ${C.paper}`, paddingTop: 14, font: "12px/1.5 Arial,sans-serif"}}>

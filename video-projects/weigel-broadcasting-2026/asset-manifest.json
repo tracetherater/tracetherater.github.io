@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "subject": "Trace The Rater logo",
+      "category": "logos",
+      "status": "ready",
+      "path": "trace-the-rater-logo.png",
+      "source": "Repository brand asset at assets/trace-the-rater-logo.png",
+      "license": "Creator-owned Trace The Rater branding",
+      "attribution": "Trace The Rater",
+      "usedIn": ["opening", "closing"]
+    },
+    {
+      "subject": "Bush TV62 television set, 1956",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/tv-set-1956.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Bush_TV62_television_set,_UK,_1956.jpg",
+      "license": "CC BY 2.0",
+      "attribution": "electromechanic812291, “Bush TV62 television set, UK, 1956”",
+      "usedIn": ["opening"]
+    },
+    {
+      "subject": "Chicago River North, 1964",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/chicago-1964.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicago_(ILL)_River_North,_Marina_city,_1964.jpg",
+      "license": "CC BY 2.0",
+      "attribution": "Vincent Desjardins, “Chicago (ILL) River North, Marina city, 1964”",
+      "usedIn": ["history"]
+    },
+    {
+      "subject": "Chicago skyline, 2026",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/chicago-skyline-2026.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicago_Skyline_-_August_2026_-_01.jpg",
+      "license": "CC BY-SA 4.0",
+      "attribution": "Norbert Nagel, “Chicago Skyline - August 2026 - 01”",
+      "usedIn": ["success"]
+    },
+    {
+      "subject": "Yle television control room, 1958",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/tv-control-room-1958.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sound_control_room_of_television_studio_in_1958_(29418547951).jpg",
+      "license": "Public domain",
+      "attribution": "Archives of the Finnish Broadcasting Company Yle, “Sound control room of television studio in 1958”",
+      "usedIn": ["portfolio"]
+    },
+    {
+      "subject": "Early 1950s television set",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/tv-set-early-1950s.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Early_1950s_Television_Set_Eugene_Oregon.jpg",
+      "license": "CC BY-SA 2.0",
+      "attribution": "John Atherton, “Early 1950s Television Set Eugene Oregon”",
+      "usedIn": ["toons"]
+    },
+    {
+      "subject": "Wichita, Kansas skyline",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/wichita-skyline.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Wichita,_Kansas_skyline.jpg",
+      "license": "CC BY 4.0",
+      "attribution": "Quintin Soloviev, “Wichita, Kansas skyline”",
+      "usedIn": ["wichita"]
+    },
+    {
+      "subject": "UHF TV antenna",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/tv-antenna.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:UHF_TV_Antenna_001.JPG",
+      "license": "CC BY-SA 3.0",
+      "attribution": "Tennen-Gas, “UHF TV Antenna 001”",
+      "usedIn": ["viewers"]
+    },
+    {
+      "subject": "Wichita, Kansas skyline aerial view",
+      "category": "backgrounds",
+      "status": "ready",
+      "path": "images/wichita-aerial.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Wichita,_Kansas_skyline_aerial_view.jpg",
+      "license": "CC BY 4.0",
+      "attribution": "Quintin Soloviev, “Wichita, Kansas skyline aerial view”",
+      "usedIn": ["conclusion"]
+    },
+    {
+      "subject": "MeTV Toons official network logo",
+      "category": "networks",
+      "status": "requested",
+      "expectedPath": "images/networks/metv-toons-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["toons"]
+    }
+  ]
+}

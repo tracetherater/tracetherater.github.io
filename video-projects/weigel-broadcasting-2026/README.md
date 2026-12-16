@@ -18,6 +18,10 @@ The rendered file is `out/weigel-broadcasting.mp4` (1280×720, 30 fps). Scene an
 
 The YouTube thumbnail is rendered to `out/weigel-broadcasting-youtube-thumbnail.png` at 1280×720.
 
+## Visual assets and rights
+
+`asset-manifest.json` records the source, license, attribution, and scene for each existing image. These are licensed contextual photographs, not depictions of Weigel facilities or network programming. The MeTV Toons logo has not been supplied; the video uses a plain-text name rather than a simulated logo. Run `npm run assets:check` before previewing or rendering; the render scripts run this check automatically. Remotion's `<Img>` waits for images to load.
+
 ## Images and attribution
 
 The downloaded photographs are illustrative contextual stills, not depictions of Weigel facilities, broadcasts, or network content unless the label says otherwise. They are cropped, color-treated, and animated in the edit and thumbnail. The image-credit slate and the fuller links below identify the source and license for each image.

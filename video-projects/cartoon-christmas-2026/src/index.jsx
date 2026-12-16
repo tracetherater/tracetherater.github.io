@@ -12,6 +12,7 @@ import {
 } from "remotion";
 import {useAudioData} from "@remotion/media-utils";
 import audioMetadata from "../public/narration-duration.json";
+import assetManifest from "../asset-manifest.json";
 
 export const FPS = 30;
 export const NARRATION_SECONDS = audioMetadata.durationSeconds;
@@ -35,12 +36,12 @@ const C = {
 
 const SCENE_SPECS = [
   {id: "opening", title: "THE HOLIDAY MAGIC THAT NEVER GETS OLD", date: "AN ANIMATED CHRISTMAS RETROSPECTIVE", art: "opening", weight: 0.07, accent: C.yellow},
-  {id: "charlie", title: "A CHARLIE BROWN CHRISTMAS", date: "1965  •  A QUIET KIND OF WONDER", art: "tree", weight: 0.115, accent: C.ice},
-  {id: "grinch", title: "HOW THE GRINCH STOLE CHRISTMAS!", date: "1966  •  A HOLIDAY CLASSIC", art: "mountain", weight: 0.105, accent: C.green},
-  {id: "mickeys-carol", title: "MICKEY'S CHRISTMAS CAROL", date: "1983  •  A STORYBOOK HOLIDAY", art: "storybook", weight: 0.105, accent: C.yellow},
-  {id: "once-upon", title: "MICKEY'S ONCE UPON A CHRISTMAS", date: "A NEW GENERATION OF TRADITION", art: "toyshop", weight: 0.105, accent: C.red},
-  {id: "animaniacs", title: "ANIMANIACS CHRISTMAS", date: "A LITTLE COMEDY IN THE MIX", art: "studio", weight: 0.105, accent: C.ice},
-  {id: "simpsons", title: "THE SIMPSONS AT CHRISTMAS", date: "A PRIME-TIME HOLIDAY TRADITION", art: "livingroom", weight: 0.105, accent: C.yellow},
+  {id: "charlie", title: "A CHARLIE BROWN CHRISTMAS", date: "1965  •  A QUIET KIND OF WONDER", art: "hero", weight: 0.115, accent: C.ice},
+  {id: "grinch", title: "HOW THE GRINCH STOLE CHRISTMAS!", date: "1966  •  A HOLIDAY CLASSIC", art: "hero", weight: 0.105, accent: C.green},
+  {id: "mickeys-carol", title: "MICKEY'S CHRISTMAS CAROL", date: "1983  •  A STORYBOOK HOLIDAY", art: "hero", weight: 0.105, accent: C.yellow},
+  {id: "once-upon", title: "MICKEY'S ONCE UPON A CHRISTMAS", date: "A NEW GENERATION OF TRADITION", art: "hero", weight: 0.105, accent: C.red},
+  {id: "animaniacs", title: "ANIMANIACS CHRISTMAS", date: "A LITTLE COMEDY IN THE MIX", art: "hero", weight: 0.105, accent: C.ice},
+  {id: "simpsons", title: "THE SIMPSONS AT CHRISTMAS", date: "A PRIME-TIME HOLIDAY TRADITION", art: "hero", weight: 0.105, accent: C.yellow},
   {id: "television", title: "A HOLIDAY ON EVERY SCREEN", date: "FROM FAMILY TV NIGHTS TO TODAY", art: "television", weight: 0.095, accent: C.blue},
   {id: "streaming", title: "THE NEXT GENERATION OF NOSTALGIA", date: "CLASSICS THAT KEEP FINDING AN AUDIENCE", art: "streaming", weight: 0.095, accent: C.green},
   {id: "finale", title: "THE MAGIC NEVER GETS OLD", date: "WHICH SPECIAL IS YOUR FAVORITE?", art: "finale", weight: 0.1, accent: C.red},
@@ -53,7 +54,8 @@ const SCENES = SCENE_SPECS.map((scene, index) => {
   elapsed += index === SCENE_SPECS.length - 1
     ? NARRATION_SECONDS - elapsed
     : (scene.weight / weightTotal) * NARRATION_SECONDS;
-  return {...scene, start, end: elapsed};
+  const asset = assetManifest.assets.find((entry) => entry.usedIn.includes(scene.id));
+  return {...scene, start, end: elapsed, asset};
 });
 
 function seeded(index, salt = 0) {
@@ -295,13 +297,56 @@ function StreamingArtwork() {
   );
 }
 
+function EditorialArtwork({scene}) {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const zoom = interpolate(frame, [0, fps * 5], [1, 1.035], {extrapolateRight: "clamp"});
+  return (
+    <div style={{
+      position: "absolute", right: 125, top: 235, width: 805, height: 610,
+      display: "grid", placeItems: "center", overflow: "hidden",
+      background: `linear-gradient(145deg, #102b47, #071426 72%)`,
+      border: `3px solid ${scene.accent}`, boxShadow: `16px 18px 0 ${C.blue}`,
+      transform: `scale(${zoom})`,
+    }}>
+      <div style={{position: "absolute", inset: 20, border: `1px solid ${scene.accent}88`}} />
+      <div style={{position: "relative", maxWidth: 690, padding: 48, textAlign: "center"}}>
+        <div style={{color: scene.accent, font: "900 17px Arial", letterSpacing: 5}}>TRACE THE RATER • PROPERTY SPOTLIGHT</div>
+        <div style={{marginTop: 32, color: C.white, font: "900 54px/1.05 Impact, 'Arial Narrow', sans-serif", textShadow: `4px 5px 0 ${C.blue}`}}>
+          {scene.title}
+        </div>
+        <div style={{marginTop: 26, color: C.ice, font: "700 20px Georgia, serif", letterSpacing: 2}}>{scene.date}</div>
+        <div style={{width: 120, height: 5, margin: "32px auto 0", background: C.yellow}} />
+      </div>
+    </div>
+  );
+}
+
+function AuthenticArtwork({scene}) {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const zoom = interpolate(frame, [0, fps * 6], [1, 1.035], {extrapolateRight: "clamp"});
+  return (
+    <div style={{
+      position: "absolute", right: 125, top: 180, width: 805, height: 700,
+      display: "grid", placeItems: "center", overflow: "hidden",
+      background: "rgba(4,13,25,.72)", border: `3px solid ${scene.accent}`,
+      boxShadow: `16px 18px 0 ${C.blue}`,
+    }}>
+      <Img
+        src={staticFile(scene.asset.path)}
+        style={{width: "100%", height: "100%", objectFit: "contain", transform: `scale(${zoom})`}}
+      />
+    </div>
+  );
+}
+
 function ArtForScene({scene}) {
-  if (scene.art === "tree") return <TreeArtwork color={scene.accent} />;
-  if (scene.art === "mountain") return <MountainArtwork />;
-  if (scene.art === "storybook") return <StorybookArtwork />;
-  if (scene.art === "toyshop") return <ToyshopArtwork />;
-  if (scene.art === "studio") return <StudioArtwork />;
-  if (scene.art === "livingroom") return <LivingRoomArtwork />;
+  if (scene.art === "hero") {
+    return scene.asset?.status === "ready"
+      ? <AuthenticArtwork scene={scene} />
+      : <EditorialArtwork scene={scene} />;
+  }
   if (scene.art === "television") return <TelevisionArtwork />;
   if (scene.art === "streaming") return <StreamingArtwork />;
   if (scene.art === "finale") return <TreeArtwork color={C.red} />;

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "subject": "Trace The Rater logo",
+      "category": "logos",
+      "status": "ready",
+      "path": "trace-the-rater-logo.png",
+      "source": "Repository brand asset at assets/trace-the-rater-logo.png",
+      "license": "Creator-owned Trace The Rater branding",
+      "attribution": "Trace The Rater",
+      "usedIn": ["header", "closing"]
+    },
+    {
+      "subject": "Coyote vs. Acme theatrical key art",
+      "category": "movies",
+      "status": "requested",
+      "expectedPath": "images/movies/coyote-vs-acme-theatrical-key-art.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["streaming"]
+    },
+    {
+      "subject": "Paramount+ official logo",
+      "category": "streaming",
+      "status": "requested",
+      "expectedPath": "images/streaming/paramount-plus-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["ownership"]
+    },
+    {
+      "subject": "Warner Bros. Discovery official logo",
+      "category": "companies",
+      "status": "requested",
+      "expectedPath": "images/companies/warner-bros-discovery-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["ownership"]
+    },
+    {
+      "subject": "Nickelodeon official logo",
+      "category": "networks",
+      "status": "requested",
+      "expectedPath": "images/networks/nickelodeon-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["history", "ownership"]
+    },
+    {
+      "subject": "Cartoon Network official logo",
+      "category": "networks",
+      "status": "requested",
+      "expectedPath": "images/networks/cartoon-network-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["history", "ownership"]
+    },
+    {
+      "subject": "HBO Max official logo",
+      "category": "streaming",
+      "status": "requested",
+      "expectedPath": "images/streaming/hbo-max-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["ownership"]
+    },
+    {
+      "subject": "Skydance official logo",
+      "category": "companies",
+      "status": "requested",
+      "expectedPath": "images/companies/skydance-logo.png",
+      "fallback": "plain-text-brand-name",
+      "usedIn": ["ownership"]
+    },
+    {
+      "subject": "The Day the Earth Blew Up theatrical key art",
+      "category": "movies",
+      "status": "requested",
+      "expectedPath": "images/movies/the-day-the-earth-blew-up-theatrical-key-art.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["favorite"]
+    }
+  ]
+}

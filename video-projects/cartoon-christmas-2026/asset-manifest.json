@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "subject": "Trace The Rater logo",
+      "category": "logos",
+      "status": "ready",
+      "path": "trace-the-rater-logo.png",
+      "source": "Repository brand asset at assets/trace-the-rater-logo.png",
+      "license": "Creator-owned Trace The Rater branding",
+      "attribution": "Trace The Rater",
+      "usedIn": ["opening", "closing"]
+    },
+    {
+      "subject": "A Charlie Brown Christmas (1965)",
+      "category": "television",
+      "status": "requested",
+      "expectedPath": "images/television/a-charlie-brown-christmas-key-art.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["charlie"]
+    },
+    {
+      "subject": "How the Grinch Stole Christmas! (1966)",
+      "category": "television",
+      "status": "requested",
+      "expectedPath": "images/television/how-the-grinch-stole-christmas-1966-key-art.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["grinch"]
+    },
+    {
+      "subject": "Mickey's Christmas Carol (1983)",
+      "category": "movies",
+      "status": "requested",
+      "expectedPath": "images/movies/mickeys-christmas-carol-poster.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["mickeys-carol"]
+    },
+    {
+      "subject": "Mickey's Once Upon a Christmas",
+      "category": "movies",
+      "status": "requested",
+      "expectedPath": "images/movies/mickeys-once-upon-a-christmas-poster.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["once-upon"]
+    },
+    {
+      "subject": "Animaniacs Christmas episodes",
+      "category": "television",
+      "status": "requested",
+      "expectedPath": "images/television/animaniacs-christmas-promotional-art.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["animaniacs"]
+    },
+    {
+      "subject": "The Simpsons Christmas episodes",
+      "category": "television",
+      "status": "requested",
+      "expectedPath": "images/television/simpsons-christmas-promotional-art.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["simpsons"]
+    }
+  ]
+}

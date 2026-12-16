@@ -5,9 +5,10 @@
   "description": "A vertical Trace The Rater album review with a presenter cutout, captions, and original music.",
   "main": "src/index.jsx",
   "scripts": {
-    "start": "node scripts/prepare-media.cjs && remotion studio src/index-root.jsx",
-    "render": "node scripts/prepare-media.cjs && remotion render src/index-root.jsx ClipseAlbumReview out/clipse-hell-hath-no-fury.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709 --concurrency=4 --timeout=120000 --offthreadvideo-video-threads=8",
-    "render:preview": "node scripts/prepare-media.cjs && remotion still src/index-root.jsx ClipseAlbumReview out/preview.png --frame=900"
+    "assets:check": "node ../../scripts/validate-remotion-assets.cjs",
+    "start": "npm run assets:check && node scripts/prepare-media.cjs && remotion studio src/index-root.jsx",
+    "render": "npm run assets:check && node scripts/prepare-media.cjs && remotion render src/index-root.jsx ClipseAlbumReview out/clipse-hell-hath-no-fury.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709 --concurrency=4 --timeout=120000 --offthreadvideo-video-threads=8",
+    "render:preview": "npm run assets:check && node scripts/prepare-media.cjs && remotion still src/index-root.jsx ClipseAlbumReview out/preview.png --frame=900"
   },
   "type": "commonjs",
   "dependencies": {

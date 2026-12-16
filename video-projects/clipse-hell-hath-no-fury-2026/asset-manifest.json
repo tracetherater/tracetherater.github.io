@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "subject": "Trace The Rater logo",
+      "category": "logos",
+      "status": "ready",
+      "path": "trace-the-rater-logo.png",
+      "source": "Repository brand asset at assets/trace-the-rater-logo.png",
+      "license": "Creator-owned Trace The Rater branding",
+      "attribution": "Trace The Rater",
+      "usedIn": ["opening", "outro"]
+    },
+    {
+      "subject": "Pusha T at the Pitchfork Music Festival (2007)",
+      "category": "people",
+      "status": "ready",
+      "path": "images/pusha-t.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pusha_T.jpg",
+      "license": "CC BY 2.0",
+      "attribution": "Erik Abderhalden, “Pusha T,” July 14, 2007; cropped and color-treated.",
+      "usedIn": ["nightmares", "deep-cuts"]
+    },
+    {
+      "subject": "Clipse, Hell Hath No Fury (2006) album artwork",
+      "category": "music",
+      "status": "requested",
+      "expectedPath": "images/music/clipse-hell-hath-no-fury-album-cover.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["opening", "the-verdict", "the-producer", "the-craft", "the-scores", "the-takeaway", "outro"]
+    },
+    {
+      "subject": "Pharrell Williams",
+      "category": "people",
+      "status": "requested",
+      "expectedPath": "images/people/pharrell-williams.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["the-producer"]
+    },
+    {
+      "subject": "Kanye West",
+      "category": "people",
+      "status": "requested",
+      "expectedPath": "images/people/kanye-west.jpg",
+      "fallback": "editorial-typography",
+      "usedIn": ["the-producer"]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import assetManifest from "../asset-manifest.json";
 
 export const FPS = 30;
 export const AUDIO_SECONDS = 457.270567;
@@ -531,19 +532,22 @@ function PortfolioGraphic({frame, start}) {
 
 function ToonsGraphic({frame, start}) {
   const bounce = Math.sin((frame - start * FPS) / 8) * 7;
+  const logo = assetManifest.assets.find((asset) => asset.subject === "MeTV Toons official network logo");
+  const hasLogo = logo?.status === "ready";
   return (
     <GraphicCard title="A WHOLE CHANNEL FOR CLASSIC CARTOONS" frame={frame} start={start}>
       <div style={{display: "flex", alignItems: "center", gap: 16, padding: 16, background: COLORS.ink, border: `3px solid ${COLORS.blue}`}}>
-        <svg width="182" height="116" viewBox="0 0 182 116" aria-hidden="true">
-          <rect x="4" y="6" width="174" height="104" rx="14" fill="#FFE800" stroke="#111116" strokeWidth="5" />
-          <circle cx="53" cy="50" r="22" fill="#1423FF" stroke="#111116" strokeWidth="4" />
-          <circle cx="121" cy="51" r="22" fill="#DB342F" stroke="#111116" strokeWidth="4" />
-          <path d="M41 83c14-9 28-9 42 0M109 83c14-9 28-9 42 0M28 24l-10-13M154 24l10-13" fill="none" stroke="#111116" strokeWidth="5" strokeLinecap="round" />
-          <path d="m83 34 8-11 8 11 13 2-9 9 2 13-14-6-12 6 2-13-9-9Z" fill="#fff" stroke="#111116" strokeWidth="3" />
-        </svg>
+        {hasLogo ? (
+          <Img src={staticFile(logo.path)} style={{width: 182, height: 116, objectFit: "contain", background: "white"}} />
+        ) : (
+          <div style={{width: 182, minHeight: 116, display: "grid", placeItems: "center", boxSizing: "border-box", padding: 12, background: COLORS.paper, border: `2px solid ${COLORS.yellow}`, color: COLORS.ink, font: "900 22px Arial, sans-serif", textAlign: "center"}}>
+            MeTV Toons
+            <span style={{font: "700 9px Arial, sans-serif", letterSpacing: 1}}>TEXT LABEL • NOT OFFICIAL LOGO</span>
+          </div>
+        )}
         <div style={{flex: 1, color: "white"}}>
-          <div style={{color: COLORS.yellow, font: "900 33px Impact, sans-serif", letterSpacing: 1}}>METV TOONS</div>
-          <div style={{marginTop: 8, font: "800 15px/1.2 Arial, sans-serif"}}>A dedicated destination for generations of animation.</div>
+          <div style={{color: COLORS.yellow, font: "900 21px/1.1 Arial, sans-serif", letterSpacing: 1}}>A DEDICATED DESTINATION FOR ANIMATION</div>
+          <div style={{marginTop: 8, font: "800 15px/1.2 Arial, sans-serif"}}>A home for generations of classic cartoons.</div>
           <div style={{marginTop: 12, color: "#E6E3D8", font: "700 12px Arial, sans-serif", letterSpacing: 1}}>LAUNCHED JUNE 25, 2024</div>
         </div>
       </div>

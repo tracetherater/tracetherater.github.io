@@ -7,7 +7,7 @@
   "openingSeconds": 4,
   "closingSeconds": 16.544,
   "totalDurationSeconds": 360,
-  "visualPolicy": "Original Remotion vector artwork only. No copyrighted show footage, character likenesses, promotional images, or third-party music.",
+  "visualPolicy": "Use authentic, rights-cleared promotional artwork for named properties when supplied; otherwise use clearly editorial typography cards, never fictional character or poster art.",
   "sceneTiming": "Ten editorial scenes map to the complete measured narration using normalized weights.",
   "scenes": [
     "Opening and holiday nostalgia",

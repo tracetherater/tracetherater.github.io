@@ -13,6 +13,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import {FilesetResolver, ImageSegmenter} from "@mediapipe/tasks-vision";
+import assetManifest from "../asset-manifest.json";
 
 export const FPS = 30;
 export const DURATION_SECONDS = 80;
@@ -52,6 +53,7 @@ const PRESENTER_RANGES = [
 ];
 
 const sceneAt = (seconds) => SCENES.find((scene) => seconds >= scene.start && seconds < scene.end) || SCENES[SCENES.length - 1];
+const coyoteKeyArt = assetManifest.assets.find((asset) => asset.subject === "Coyote vs. Acme theatrical key art");
 
 function PaperBackdrop({scene}) {
   const frame = useCurrentFrame();
@@ -119,7 +121,19 @@ function PosterOverlay() {
   if (frame < 9 * FPS || frame >= 20 * FPS) return null;
   return (
     <div style={{position: "absolute", right: 22, top: 610, zIndex: 12, opacity, transform: `translateX(${x}px) scale(${scale})`, transformOrigin: "bottom right", width: 190, height: 338, padding: 8, background: "white", border: `4px solid ${COLORS.ink}`, boxShadow: "10px 12px 0 rgba(17,17,22,.35)"}}>
-      <Img src={staticFile("coyote-poster.svg")} style={{width: "100%", height: "100%", objectFit: "cover"}} />
+      {coyoteKeyArt?.status === "ready" ? (
+        <Img src={staticFile(coyoteKeyArt.path)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
+      ) : (
+        <div style={{
+          width: "100%", height: "100%", display: "grid", placeContent: "center",
+          padding: 18, boxSizing: "border-box", textAlign: "center",
+          color: COLORS.ink, background: COLORS.paper, border: `2px solid ${COLORS.ink}`,
+        }}>
+          <div style={{font: "900 11px Arial, sans-serif", letterSpacing: 2, color: COLORS.blue}}>TRACE THE RATER • EDITORIAL TITLE CARD</div>
+          <div style={{marginTop: 16, font: "900 30px/1 Impact, 'Arial Narrow', sans-serif"}}>COYOTE<br />VS. ACME</div>
+          <div style={{marginTop: 14, font: "700 12px Arial, sans-serif"}}>THEATRICAL KEY ART NOT CLEARED</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -141,49 +155,69 @@ function TimelineArt() {
   );
 }
 
-function SkydanceMark() {
-  return (
-    <div style={{display: "flex", alignItems: "center", gap: 12, background: "#101A37", color: "white", padding: "11px 15px", marginTop: 18, border: "3px solid white", boxShadow: `5px 5px 0 ${COLORS.blue}`}}>
-      <svg width="66" height="48" viewBox="0 0 66 48" aria-hidden="true">
-        <path d="M4 42 23 10l10 17 9-13 20 28Z" fill="none" stroke={COLORS.yellow} strokeWidth="3" />
-        <path d="m23 10 5 9-8 9 13-1 9-13" fill="none" stroke="white" strokeWidth="2" />
-      </svg>
-      <div style={{fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 25, letterSpacing: 2}}>SKYDANCE</div>
-    </div>
-  );
-}
-
 function CorporateArt() {
+  const brands = [
+    {name: "Skydance", subject: "Skydance official logo"},
+    {name: "Paramount+", subject: "Paramount+ official logo"},
+    {name: "Warner Bros. Discovery", subject: "Warner Bros. Discovery official logo"},
+    {name: "Nickelodeon", subject: "Nickelodeon official logo"},
+    {name: "Cartoon Network", subject: "Cartoon Network official logo"},
+    {name: "HBO Max", subject: "HBO Max official logo"},
+  ];
   return (
-    <div style={{marginTop: 18}}>
-      <SkydanceMark />
-      <div style={{display: "flex", gap: 9, marginTop: 13}}>
-        <div style={{flex: 1, background: "#172A69", color: "white", padding: 13, textAlign: "center", border: "3px solid white", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 20}}>PARAMOUNT+</div>
-        <div style={{flex: 1, background: "white", padding: 13, textAlign: "center", border: `3px solid ${COLORS.ink}`, fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 18}}>WARNER BROS.<br />DISCOVERY</div>
-      </div>
-      <div style={{marginTop: 12, padding: 12, background: COLORS.yellow, border: `3px solid ${COLORS.ink}`, fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 17, lineHeight: 1.2}}>
-        NICKELODEON + CARTOON NETWORK<br />HBO MAX + PARAMOUNT+
+    <div style={{marginTop: 18, padding: 12, background: "rgba(255,255,255,.55)", border: `2px solid ${COLORS.ink}`}}>
+      <div style={{font: "700 10px Arial, sans-serif", letterSpacing: 2, marginBottom: 8}}>COMPANY &amp; SERVICE BRANDS</div>
+      <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7}}>
+        {brands.map(({name, subject}) => {
+          const asset = assetManifest.assets.find((entry) => entry.subject === subject);
+          const hasLogo = asset?.status === "ready";
+          return (
+            <div key={name} style={{minHeight: 52, display: "grid", placeItems: "center", padding: "7px", boxSizing: "border-box", background: COLORS.paper, border: `1px solid ${COLORS.ink}`}}>
+              {hasLogo ? (
+                <Img src={staticFile(asset.path)} style={{maxWidth: "100%", maxHeight: 45, objectFit: "contain"}} />
+              ) : (
+                <div style={{textAlign: "center", font: "800 13px Arial, sans-serif"}}>
+                  {name}
+                  <div style={{marginTop: 3, font: "700 8px Arial, sans-serif", letterSpacing: 1}}>TEXT LABEL</div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
 function FavoriteArt() {
+  const keyArt = assetManifest.assets.find((asset) => asset.subject === "The Day the Earth Blew Up theatrical key art");
+  if (keyArt?.status === "ready") {
+    return (
+      <div style={{marginTop: 18, display: "grid", placeItems: "center", height: 320, padding: 8, background: "#19191F", border: `4px solid ${COLORS.yellow}`, boxShadow: "7px 8px 0 rgba(17,17,22,.3)"}}>
+        <Img src={staticFile(keyArt.path)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
+      </div>
+    );
+  }
   return (
     <div style={{marginTop: 18, background: "#19191F", border: `4px solid ${COLORS.yellow}`, padding: 17, color: "white", boxShadow: "7px 8px 0 rgba(17,17,22,.3)"}}>
-      <div style={{fontFamily: "Georgia, serif", color: COLORS.yellow, fontSize: 18, letterSpacing: 2}}>A THEATRICAL FAVORITE</div>
+      <div style={{fontFamily: "Georgia, serif", color: COLORS.yellow, fontSize: 18, letterSpacing: 2}}>TRACE THE RATER • EDITORIAL SPOTLIGHT</div>
       <div style={{fontFamily: "Impact, sans-serif", fontSize: 37, lineHeight: 1, marginTop: 10}}>THE DAY THE EARTH BLEW UP</div>
       <div style={{fontFamily: "Arial, sans-serif", fontSize: 17, fontWeight: 700, marginTop: 12}}>A big-screen Looney Tunes adventure that really stuck with Trace.</div>
+      <div style={{fontFamily: "Arial, sans-serif", fontSize: 9, fontWeight: 700, marginTop: 12, letterSpacing: 1}}>THEATRICAL KEY ART NOT CLEARED</div>
     </div>
   );
 }
 
 function BundleArt() {
   return (
-    <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20}}>
-      <div style={{width: 148, padding: "17px 7px", background: "#172A69", color: "white", textAlign: "center", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 22, border: "3px solid white"}}>PARAMOUNT+</div>
+    <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20, color: COLORS.ink}}>
+      <div style={{padding: "12px 10px", background: COLORS.paper, border: `2px solid ${COLORS.ink}`, textAlign: "center", font: "800 14px Arial, sans-serif"}}>
+        Paramount+<div style={{font: "700 8px Arial, sans-serif", marginTop: 3}}>TEXT LABEL</div>
+      </div>
       <div style={{fontFamily: "Impact, sans-serif", fontSize: 34, color: COLORS.red}}>+</div>
-      <div style={{width: 148, padding: "17px 7px", background: COLORS.ink, color: "white", textAlign: "center", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 22, border: "3px solid white"}}>HBO MAX</div>
+      <div style={{padding: "12px 10px", background: COLORS.paper, border: `2px solid ${COLORS.ink}`, textAlign: "center", font: "800 14px Arial, sans-serif"}}>
+        HBO Max<div style={{font: "700 8px Arial, sans-serif", marginTop: 3}}>TEXT LABEL</div>
+      </div>
     </div>
   );
 }
