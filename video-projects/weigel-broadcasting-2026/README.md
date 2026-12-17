@@ -1,6 +1,6 @@
 # Weigel Broadcasting — Trace The Rater
 
-A 16:9 Remotion video edit for the supplied 7:37 narration. It uses chapter cards, animated editorial graphics, landscape stills, transitions, script-derived captions, a progress footer, and a closing image-credit slate.
+A 16:9, 1920x1080 Remotion video pitch for the hypothetical Weigel cartoon-channel expansion. It uses original concept graphics, collages of the supplied visual references, animated text, script-derived captions, transitions, and a closing rights note.
 
 ## Local media
 
@@ -14,7 +14,9 @@ npm start
 npm run render
 ```
 
-The rendered file is `out/weigel-broadcasting.mp4` (1280×720, 30 fps). Scene and caption timing is estimated proportionally from the supplied script's word counts against the 457.27-second recording; verify timing in preview before publishing.
+The rendered file is `out/weigel-broadcasting.mp4` (1920×1080, 30 fps). Scene and caption timing is estimated proportionally from the supplied script's word counts against the 140.8-second recording; verify timing in preview before publishing.
+
+To prepare the website copy below GitHub's 100 MB file limit, install FFmpeg and run `npm run publish:web-video` after rendering. This creates a 1080p H.264/AAC web encode at `assets/videos/weigel-cartoon-channel-expansion-web.mp4`.
 
 The YouTube thumbnail is rendered to `out/weigel-broadcasting-youtube-thumbnail.png` at 1280×720.
 

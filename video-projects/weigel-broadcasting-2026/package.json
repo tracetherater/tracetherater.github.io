@@ -8,6 +8,7 @@
     "assets:check": "node ../../scripts/validate-remotion-assets.cjs",
     "start": "npm run assets:check && node scripts/prepare-audio.cjs && remotion studio src/index-root.jsx",
     "render": "npm run assets:check && node scripts/prepare-audio.cjs && remotion render src/index-root.jsx WeigelBroadcasting out/weigel-broadcasting.mp4",
+    "publish:web-video": "node scripts/encode-web-video.cjs",
     "upgrade": "npm install remotion@latest @remotion/cli@latest"
   },
   "type": "commonjs",

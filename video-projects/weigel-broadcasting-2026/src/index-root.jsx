@@ -8,8 +8,8 @@ const Root = () => (
     component={WeigelBroadcasting}
     durationInFrames={DURATION_IN_FRAMES}
     fps={FPS}
-    width={1280}
-    height={720}
+    width={1920}
+    height={1080}
   />
 );
 

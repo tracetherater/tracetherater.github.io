@@ -1,20 +1,25 @@
 {
-  "title": "Weigel Broadcasting: The Company Keeping Classic TV Alive!",
+  "title": "Beyond MeTV Toons: A Trace The Rater Channel Expansion Pitch",
   "format": "16:9",
-  "resolution": "1280x720",
+  "resolution": "1920x1080",
   "fps": 30,
-  "narrationDurationSeconds": 457.270567,
+  "narrationDurationSeconds": 140.8,
   "endingCreditDurationSeconds": 8,
   "styleReference": "Landscape editorial news feature using the Trace The Rater black, paper, blue, and yellow visual system; image-led chapters, animated data cards, transitions, and burned-in captions.",
   "timingNote": "Chapter and caption timing is estimated from script word counts, scaled to the supplied recording duration. Check each cue against the recording before publishing.",
   "chapters": [
     "Introduction",
-    "The history of Weigel Broadcasting",
-    "Why Weigel Broadcasting is successful",
-    "The Weigel network portfolio",
-    "Why MeTV Toons matters",
-    "Wichita-Hutchinson distribution",
-    "What viewers can do",
-    "Conclusion"
+    "The hypothetical portfolio",
+    "WEST Toons",
+    "H&I Animated",
+    "Catchy Cartoons",
+    "Start Toons",
+    "Story Toons",
+    "Movies! Animation",
+    "Dabl Toons",
+    "Phased programming strategy",
+    "Expansion potential",
+    "Complement MeTV Toons",
+    "Disclaimer and audience question"
   ]
 }

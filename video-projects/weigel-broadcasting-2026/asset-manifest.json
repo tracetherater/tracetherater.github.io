@@ -2,6 +2,36 @@
   "schemaVersion": 1,
   "assets": [
     {
+      "subject": "Creator-supplied Weigel Broadcasting reference",
+      "category": "companies",
+      "status": "ready",
+      "path": "images/attached-01.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify redistribution and trademark approval before public use",
+      "attribution": "Trace The Rater reference input",
+      "usedIn": ["opening","disclaimer"]
+    },
+    {
+      "subject": "Creator-supplied MeTV Toons reference",
+      "category": "networks",
+      "status": "ready",
+      "path": "images/attached-02.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify network logo and artwork permissions",
+      "attribution": "Official network branding reference",
+      "usedIn": ["brand"]
+    },
+    {
+      "subject": "Creator-supplied MeTV Toons collage",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-03.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify character and artwork permissions",
+      "attribution": "MeTV Toons promotional collage reference",
+      "usedIn": ["complement"]
+    },
+    {
       "subject": "Trace The Rater logo",
       "category": "logos",
       "status": "ready",
@@ -92,12 +122,154 @@
       "usedIn": ["conclusion"]
     },
     {
-      "subject": "MeTV Toons official network logo",
-      "category": "networks",
-      "status": "requested",
-      "expectedPath": "images/networks/metv-toons-logo.png",
-      "fallback": "plain-text-brand-name",
-      "usedIn": ["toons"]
+      "subject": "Creator-supplied attached visual references 04-18",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-04.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify series artwork and trademark permissions",
+      "attribution": "Trace The Rater supplied visual references",
+      "usedIn": ["west","channel-montages"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 05",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-05.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["montages"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 06",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-06.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["montages"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 07",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-07.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["hi"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 08",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-08.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["family"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 09",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-09.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["start"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 10",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-10.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["montages"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 11",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-11.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["montages"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 12",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-12.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["montages"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 13",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-13.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["story"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 14",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-14.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["movies"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 15",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-15.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["catchy"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 16",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-16.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["dabl"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 17",
+      "category": "television",
+      "status": "ready",
+      "path": "images/attached-17.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["potential"]
+    },
+    {
+      "subject": "Creator-supplied attached visual reference 18",
+      "category": "streaming",
+      "status": "ready",
+      "path": "images/attached-18.png",
+      "source": "User-attached reference image",
+      "license": "User supplied; verify streaming platform and artwork permissions",
+      "attribution": "Trace The Rater supplied visual reference",
+      "usedIn": ["phased","question"]
     }
   ]
 }

@@ -11,7 +11,7 @@ export function WeigelThumbnail() {
   return (
     <AbsoluteFill style={{overflow: "hidden", background: INK, fontFamily: "Arial, sans-serif"}}>
       <Img
-        src={staticFile("images/tv-set-1956.jpg")}
+        src={staticFile("images/attached-03.png")}
         style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "58% 50%", filter: "saturate(.88) contrast(1.05)"}}
       />
       <div style={{position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(13,13,20,.98) 0%, rgba(13,13,20,.96) 34%, rgba(13,13,20,.63) 54%, rgba(13,13,20,.10) 100%)"}} />
@@ -33,35 +33,35 @@ export function WeigelThumbnail() {
 
       <div style={{position: "absolute", left: 56, top: 142, width: 590}}>
         <div style={{display: "inline-flex", alignItems: "center", gap: 9, padding: "9px 13px", color: "white", background: RED, border: `2px solid ${INK}`, boxShadow: `5px 5px 0 ${YELLOW}`, font: "900 13px Arial, sans-serif", letterSpacing: 1.5}}>
-          THE CLASSIC TV PLAYBOOK
+          HYPOTHETICAL CARTOON EXPANSION
         </div>
         <div style={{marginTop: 26, color: PAPER, font: "900 88px/.88 Impact, 'Arial Narrow', sans-serif", letterSpacing: -1, textShadow: `4px 5px 0 ${BLUE}`}}>
-          CLASSIC TV
+          BEYOND
         </div>
         <div style={{marginTop: 7, color: YELLOW, font: "900 91px/.9 Impact, 'Arial Narrow', sans-serif", letterSpacing: -1, textShadow: `5px 5px 0 ${RED}`}}>
-          ISN'T DEAD!
+          METV TOONS
         </div>
         <div style={{width: 510, height: 10, marginTop: 21, background: BLUE, border: `2px solid ${PAPER}`}} />
         <div style={{marginTop: 17, color: "white", font: "700 24px/1.2 Georgia, serif", textShadow: "1px 2px 3px rgba(0,0,0,.7)"}}>
-          How Weigel built a home for generations of television.
+          A fan-concept family of animation destinations.
         </div>
         <div style={{display: "inline-flex", alignItems: "center", marginTop: 25, padding: "11px 16px", color: INK, background: YELLOW, border: `3px solid ${INK}`, boxShadow: `6px 6px 0 ${BLUE}`, font: "900 15px Arial, sans-serif", letterSpacing: 1}}>
-          METV TOONS • WICHITA WANTS ACCESS
+          SEVEN HYPOTHETICAL CHANNEL CONCEPTS
         </div>
       </div>
 
       <div style={{position: "absolute", right: 60, top: 143, width: 280, padding: "14px 16px", transform: "rotate(3deg)", color: INK, background: PAPER, border: `4px solid ${INK}`, boxShadow: `8px 9px 0 ${BLUE}`}}>
-        <div style={{color: BLUE, font: "900 12px Arial, sans-serif", letterSpacing: 1.6}}>FROM CHICAGO TO NATIONWIDE</div>
+        <div style={{color: BLUE, font: "900 12px Arial, sans-serif", letterSpacing: 1.6}}>ONE FAMILY • DISTINCT IDENTITIES</div>
         <div style={{display: "flex", alignItems: "baseline", gap: 10, marginTop: 5}}>
-          <span style={{color: RED, font: "900 57px/.9 Impact, sans-serif"}}>1964</span>
-          <span style={{font: "900 13px Arial, sans-serif"}}>LOCAL ROOTS<br />NATIONAL NETWORKS</span>
+          <span style={{color: RED, font: "900 57px/.9 Impact, sans-serif"}}>7</span>
+          <span style={{font: "900 13px Arial, sans-serif"}}>CONCEPT<br />CHANNELS</span>
         </div>
       </div>
 
       <div style={{position: "absolute", right: 63, bottom: 116, width: 300, padding: "15px 16px 14px", transform: "rotate(-2deg)", color: "white", background: INK, border: `4px solid ${YELLOW}`, boxShadow: `8px 8px 0 ${RED}`}}>
         <div style={{color: YELLOW, font: "900 12px Arial, sans-serif", letterSpacing: 1.4}}>ONE COMPANY • MANY DESTINATIONS</div>
         <div style={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 7, marginTop: 10}}>
-          {["MeTV", "Movies!", "WEST", "H&I", "Toons"].map((item, index) => (
+          {["WEST", "H&I", "Catchy", "Start", "Movies!"].map((item, index) => (
             <span key={item} style={{padding: "6px 4px", color: index % 2 === 0 ? INK : "white", background: index % 2 === 0 ? YELLOW : BLUE, border: "1px solid white", textAlign: "center", font: "900 12px Arial, sans-serif"}}>
               {item}
             </span>
