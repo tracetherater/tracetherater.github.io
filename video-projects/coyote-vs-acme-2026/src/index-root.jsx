@@ -1,15 +1,15 @@
 import React from "react";
 import {Composition, registerRoot} from "remotion";
-import {CoyoteVsAcme, FPS, DURATION_SECONDS} from "./index";
+import {CoyoteVsAcmeReview, DURATION_IN_FRAMES, FPS} from "./index";
 
 const Root = () => (
   <Composition
-    id="CoyoteVsAcme"
-    component={CoyoteVsAcme}
-    durationInFrames={FPS * DURATION_SECONDS}
+    id="CoyoteVsAcmeReview"
+    component={CoyoteVsAcmeReview}
+    durationInFrames={DURATION_IN_FRAMES}
     fps={FPS}
-    width={720}
-    height={1280}
+    width={1920}
+    height={1080}
   />
 );
 

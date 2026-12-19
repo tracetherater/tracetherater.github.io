@@ -1,497 +1,837 @@
-import React, {useEffect, useMemo, useRef, useState} from "react";
+import React from "react";
+import "@fontsource/league-spartan/700.css";
 import {
   AbsoluteFill,
   Audio,
   Img,
-  cancelRender,
-  continueRender,
-  delayRender,
+  Easing,
   interpolate,
+  Sequence,
   spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import {FilesetResolver, ImageSegmenter} from "@mediapipe/tasks-vision";
-import assetManifest from "../asset-manifest.json";
+import production from "../production.json";
+import captions from "../public/production-captions.json";
+import timing from "../public/production-timing.json";
+import durationData from "../public/narration-duration.json";
 
 export const FPS = 30;
-export const DURATION_SECONDS = 80;
+export const INTRO_FRAMES = production.introSeconds * FPS;
+export const NARRATION_FRAMES = Math.round(durationData.durationSeconds * FPS);
+export const OUTRO_FRAMES = production.outroSeconds * FPS;
+export const DURATION_IN_FRAMES = INTRO_FRAMES + NARRATION_FRAMES + OUTRO_FRAMES;
 
 const COLORS = {
   blue: "#1423FF",
   yellow: "#FFE800",
-  paper: "#F4F0E3",
-  ink: "#111116",
-  red: "#DB342F",
+  black: "#080910",
+  white: "#FAF9F4",
+  muted: "#AEB5C8",
+  red: "#FF5364",
 };
 
-const SCENES = [
-  {id: "hook", start: 0, end: 8, kicker: "TRACE THE RATER • BREAKING CARTOON NEWS", title: "LOONEY TUNES IS COMING TO PARAMOUNT+?!", personSide: "right"},
-  {id: "streaming", start: 8, end: 20, kicker: "THE ANNOUNCEMENT", title: "A NEW STREAMING HOME", personSide: "left"},
-  {id: "history", start: 20, end: 38, kicker: "A MOVIE WITH A COMEBACK STORY", title: "SHELVED. SAVED. RELEASED.", personSide: "right"},
-  {id: "ownership", start: 38, end: 55, kicker: "THE CORPORATE CONNECTION", title: "CARTOON RIVALS, ONE BIGGER MAP", personSide: "left"},
-  {id: "favorite", start: 55, end: 68, kicker: "TRACE'S PERSONAL FAVORITE", title: "THE DAY THE EARTH BLEW UP", personSide: "right"},
-  {id: "future", start: 68, end: 80, kicker: "THE TAKEAWAY", title: "THESE CHARACTERS DESERVE A FUTURE", personSide: "left"},
-];
+const timedSections = production.sections.map((section, index) => {
+  const sectionTime = timing.sections[index];
+  const start = INTRO_FRAMES + Math.round((sectionTime.startMs / 1000) * FPS);
+  const end = INTRO_FRAMES + Math.round((sectionTime.endMs / 1000) * FPS);
+  return {...section, from: start, duration: Math.max(1, end - start)};
+});
 
-const CAPTIONS = [
-  [0, 8, "Ding ding ding! It's Trace The Rater time!"],
-  [8, 20, "Starting December 18, Coyote vs. Acme is coming to Paramount+."],
-  [20, 38, "Warner Bros. shelved the completed film in 2023. Ketchup Entertainment acquired the rights and brought it to theaters."],
-  [38, 55, "The Skydance merger connects major cartoon and streaming brands."],
-  [55, 68, "I loved The Day the Earth Blew Up and hope Coyote vs. Acme reaches the same level."],
-  [68, 80, "These characters deserve a future. Ding ding ding! That's all for now, folks!"],
-];
-
-const PRESENTER_RANGES = [
-  {start: 11, end: 19, side: "left"},
-  {start: 26, end: 36, side: "right"},
-  {start: 40, end: 53, side: "left"},
-  {start: 57, end: 66, side: "right"},
-  {start: 72, end: 80, side: "left"},
-];
-
-const sceneAt = (seconds) => SCENES.find((scene) => seconds >= scene.start && seconds < scene.end) || SCENES[SCENES.length - 1];
-const coyoteKeyArt = assetManifest.assets.find((asset) => asset.subject === "Coyote vs. Acme theatrical key art");
-
-function PaperBackdrop({scene}) {
-  const frame = useCurrentFrame();
-  const shift = interpolate(frame, [0, FPS * DURATION_SECONDS], [0, -180], {extrapolateRight: "clamp"});
-  const accent = scene.id === "hook" || scene.id === "future" ? COLORS.blue : COLORS.ink;
+function Logo({width = 210}) {
   return (
-    <AbsoluteFill style={{
-      backgroundColor: COLORS.paper,
-      backgroundImage: "radial-gradient(ellipse at 18% 24%, rgba(255,255,255,.82), transparent 44%), repeating-linear-gradient(0deg, rgba(28,22,12,.035) 0px, rgba(28,22,12,.035) 1px, transparent 1px, transparent 5px)",
-      color: COLORS.ink,
-    }}>
-      <div style={{position: "absolute", inset: 20, border: `2px solid ${accent}`, opacity: 0.25}} />
-      <div style={{position: "absolute", top: 118 + shift % 180, left: 30, right: 30, height: 2, background: COLORS.ink, opacity: 0.45}} />
-      <div style={{position: "absolute", top: 124 + shift % 180, left: 30, right: 30, height: 1, background: COLORS.ink, opacity: 0.3}} />
-      <div style={{position: "absolute", bottom: 198, left: -40, width: 800, height: 3, background: COLORS.ink, opacity: 0.13, transform: "rotate(-7deg)"}} />
-      <div style={{position: "absolute", top: 150, right: 22, height: 910, width: 6, background: COLORS.yellow, opacity: 0.65}} />
+    <Img
+      src={staticFile("trace-the-rater-logo.png")}
+      style={{
+        width,
+        height: width * 0.35,
+        objectFit: "contain",
+        backgroundColor: COLORS.white,
+        padding: 5,
+        boxSizing: "border-box",
+      }}
+    />
+  );
+}
+
+function Stage({children, chapter, progress = 0, animateLogo = false}) {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const logoReveal = animateLogo
+    ? spring({frame: frame - 3, fps, config: {damping: 15, stiffness: 140}})
+    : 1;
+  return (
+    <AbsoluteFill
+      style={{
+        overflow: "hidden",
+        background: "radial-gradient(ellipse at 68% 42%, #172554 0%, #0B1020 42%, #080910 78%)",
+        color: COLORS.white,
+        fontFamily: "League Spartan, Arial, sans-serif",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.12,
+          backgroundImage: "linear-gradient(#FFFFFF20 1px, transparent 1px), linear-gradient(90deg, #FFFFFF20 1px, transparent 1px)",
+          backgroundSize: "72px 72px",
+          translate: `${interpolate(frame, [0, 900], [0, -30], {extrapolateRight: "clamp"})}px 0px`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          width: 850,
+          height: 850,
+          right: -370 + Math.sin(frame / 70) * 22,
+          top: 135,
+          border: "2px solid #1423FF66",
+          borderRadius: "50%",
+          boxShadow: "0 0 0 70px #1423FF14, 0 0 0 145px #1423FF0B",
+        }}
+      />
+      <div style={{position: "absolute", inset: 30, border: "1px solid #FFFFFF1A"}} />
+      <div
+        style={{
+          position: "absolute",
+          left: 58,
+          right: 58,
+          top: 26,
+          height: 92,
+          display: "flex",
+          alignItems: "center",
+          zIndex: 5,
+        }}
+      >
+        <div
+          style={{
+            opacity: logoReveal,
+            scale: `${interpolate(logoReveal, [0, 1], [0.82, 1])}`,
+            translate: `${interpolate(logoReveal, [0, 1], [-24, 0])}px 0px`,
+          }}
+        >
+          <Logo width={210} />
+        </div>
+        <div
+          style={{
+            marginLeft: "auto",
+            padding: "9px 16px",
+            border: "1px solid #FFFFFF40",
+            color: COLORS.yellow,
+            fontSize: 17,
+            fontWeight: 700,
+            letterSpacing: 2.5,
+          }}
+        >
+          MOVIE REVIEW&nbsp; / &nbsp;2026
+        </div>
+      </div>
+      {children}
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          right: 60,
+          bottom: 30,
+          zIndex: 6,
+          display: "flex",
+          alignItems: "center",
+          gap: 18,
+          color: COLORS.muted,
+          fontSize: 15,
+          fontWeight: 700,
+          letterSpacing: 1.6,
+        }}
+      >
+        <span style={{minWidth: 290}}>TRACE THE RATER&nbsp; • &nbsp;{chapter}</span>
+        <div style={{height: 3, flex: 1, background: "#FFFFFF22"}}>
+          <div
+            style={{
+              width: `${Math.min(1, Math.max(0, progress)) * 100}%`,
+              height: "100%",
+              background: COLORS.yellow,
+            }}
+          />
+        </div>
+        <span style={{color: COLORS.white, minWidth: 44, textAlign: "right"}}>
+          {String(Math.round(progress * 100)).padStart(2, "0")}%
+        </span>
+      </div>
     </AbsoluteFill>
   );
 }
 
-function BrandHeader() {
-  return (
-    <div style={{position: "absolute", top: 0, left: 0, right: 0, height: 105, zIndex: 30, background: COLORS.ink, display: "flex", alignItems: "center", padding: "0 30px", boxSizing: "border-box", borderBottom: `8px solid ${COLORS.yellow}`}}>
-      <Img src={staticFile("trace-the-rater-logo.png")} style={{width: 190, height: 78, objectFit: "contain", padding: "5px 8px", boxSizing: "border-box", backgroundColor: "white"}} />
-      <div style={{marginLeft: "auto", color: COLORS.yellow, fontFamily: "Georgia, serif", fontSize: 18, letterSpacing: 2}}>THE CARTOON DISPATCH</div>
-    </div>
-  );
-}
-
-function Panel({scene, children}) {
+function Intro() {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const intro = spring({frame: Math.max(0, frame - scene.start * FPS), fps, config: {damping: 16, stiffness: 150}});
-  const left = scene.personSide === "left" ? 300 : 34;
-  const width = scene.id === "hook" ? 650 : 390;
-  const x = interpolate(intro, [0, 1], [scene.personSide === "left" ? 760 : -760, 0]);
+  const reveal = spring({frame: frame - 4, fps, config: {damping: 18, stiffness: 100}});
+  const pulse = 1 + Math.sin(frame / 5) * 0.025;
   return (
-    <div style={{
-      position: "absolute", zIndex: 10, left, top: scene.id === "hook" ? 190 : 220, width,
-      transform: `translateX(${x}px)`,
-      background: COLORS.paper, border: `4px solid ${COLORS.ink}`,
-      boxShadow: "12px 14px 0 rgba(17,17,22,.34)",
-    }}>
-      <div style={{background: COLORS.ink, color: COLORS.yellow, padding: "14px 18px", fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 16, letterSpacing: 2}}>
-        {scene.kicker}
-      </div>
-      <div style={{padding: "22px 24px 24px"}}>
-        <div style={{fontFamily: "Impact, 'Arial Narrow', sans-serif", fontSize: scene.id === "hook" ? 62 : 46, lineHeight: 0.98, fontWeight: 900, letterSpacing: 0.4}}>
-          {scene.title}
+    <Stage chapter="THE REVIEW" progress={0} animateLogo>
+      <div
+        style={{
+          position: "absolute",
+          left: 110,
+          right: 110,
+          top: 190,
+          bottom: 118,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 70,
+        }}
+      >
+        <div
+          style={{
+            width: 800,
+            opacity: reveal,
+            translate: `${interpolate(reveal, [0, 1], [-34, 0])}px 0px`,
+          }}
+        >
+          <div
+            style={{
+              color: COLORS.yellow,
+              fontSize: 24,
+              fontWeight: 700,
+              letterSpacing: 5,
+              marginBottom: 24,
+            }}
+          >
+            A TRACE THE RATER REVIEW
+          </div>
+          <div style={{fontSize: 82, lineHeight: 0.95, fontWeight: 700, letterSpacing: -1}}>
+            COYOTE
+            <br />
+            <span style={{color: COLORS.yellow}}>VS. ACME</span>
+          </div>
+          <div
+            style={{
+              width: 610,
+              height: 8,
+              marginTop: 24,
+              background: `linear-gradient(90deg, ${COLORS.blue} 0 28%, ${COLORS.yellow} 28% 100%)`,
+            }}
+          />
+          <div style={{fontSize: 37, fontWeight: 700, marginTop: 25}}>
+            A Looney Tunes Movie That Delivers!
+          </div>
         </div>
-        <div style={{height: 8, width: "100%", background: COLORS.blue, marginTop: 18}} />
-        {children}
+        <div
+          style={{
+            width: 600,
+            height: 450,
+            display: "grid",
+            placeItems: "center",
+            position: "relative",
+            scale: `${pulse}`,
+            opacity: reveal,
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              width: 390,
+              height: 390,
+              borderRadius: "50%",
+              border: `3px solid ${COLORS.blue}`,
+              boxShadow: `0 0 0 24px #1423FF18, 0 0 70px #1423FF77`,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              width: 285,
+              height: 285,
+              borderRadius: "50%",
+              border: `2px dashed ${COLORS.yellow}`,
+              rotate: `${frame * 0.35}deg`,
+            }}
+          />
+          <div style={{position: "relative", textAlign: "center"}}>
+            <div style={{color: COLORS.yellow, fontSize: 38, fontWeight: 700, letterSpacing: 3}}>
+              DING DING DING!
+            </div>
+            <div style={{fontSize: 28, fontWeight: 700, marginTop: 10}}>
+              It's Trace The Rater time!
+            </div>
+            <div style={{fontSize: 80, lineHeight: 1, marginTop: 25}}>★ ★ ★</div>
+          </div>
+        </div>
       </div>
+    </Stage>
+  );
+}
+
+function SceneHeading({section}) {
+  const lines = section.title.split("\n");
+  return (
+    <div style={{maxWidth: 800}}>
+      <div
+        style={{
+          color: COLORS.yellow,
+          fontSize: 20,
+          fontWeight: 700,
+          letterSpacing: 3.2,
+          marginBottom: 22,
+        }}
+      >
+        {section.eyebrow}
+      </div>
+      <div style={{fontSize: 76, fontWeight: 700, lineHeight: 0.98, letterSpacing: -0.5}}>
+        {lines.map((line) => (
+          <div key={line} style={{color: line.includes(section.highlight) ? COLORS.yellow : COLORS.white}}>
+            {line}
+          </div>
+        ))}
+      </div>
+      <div
+        style={{
+          width: 270,
+          height: 7,
+          marginTop: 28,
+          background: `linear-gradient(90deg, ${COLORS.blue} 0 35%, ${COLORS.yellow} 35% 100%)`,
+        }}
+      />
     </div>
   );
 }
 
-function PosterOverlay() {
+function ArtPanel({children}) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 1010,
+        top: 218,
+        width: 770,
+        height: 610,
+        overflow: "hidden",
+        border: "2px solid #FFFFFF36",
+        background: "linear-gradient(145deg, #111A33 0%, #10172B 100%)",
+        boxShadow: "16px 18px 0 #1423FF44",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ReviewArt() {
+  return (
+    <ArtPanel>
+      <div style={{position: "absolute", inset: 0, background: "radial-gradient(circle at 50% 40%, #1423FF55, transparent 60%)"}} />
+      <div style={{position: "absolute", left: 46, top: 48, color: COLORS.muted, fontSize: 17, letterSpacing: 3}}>
+        THE TRACE THE RATER VERDICT
+      </div>
+      <div style={{position: "absolute", left: 48, top: 122, fontSize: 75, fontWeight: 700, lineHeight: 0.95}}>
+        <span style={{color: COLORS.yellow}}>AMAZING</span>
+        <br />
+        STORY.
+        <br />
+        BIG LAUGHS.
+      </div>
+      <div style={{position: "absolute", right: 48, bottom: 53, color: COLORS.yellow, fontSize: 60}}>
+        ★ ★ ★ ★ ★
+      </div>
+      <div style={{position: "absolute", left: 49, bottom: 52, color: COLORS.white, fontSize: 22, fontWeight: 700, letterSpacing: 2}}>
+        COURTROOM COMEDY&nbsp; × &nbsp;CARTOON CHAOS
+      </div>
+    </ArtPanel>
+  );
+}
+
+function CaseArt() {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const local = frame - 9 * FPS;
-  const scale = spring({frame: Math.max(0, local), fps, config: {damping: 11, stiffness: 125}});
-  const x = interpolate(local, [0, 16], [260, 0], {extrapolateRight: "clamp"});
-  const opacity = interpolate(local, [0, 8], [0, 1], {extrapolateRight: "clamp"});
-  if (frame < 9 * FPS || frame >= 20 * FPS) return null;
   return (
-    <div style={{position: "absolute", right: 22, top: 610, zIndex: 12, opacity, transform: `translateX(${x}px) scale(${scale})`, transformOrigin: "bottom right", width: 190, height: 338, padding: 8, background: "white", border: `4px solid ${COLORS.ink}`, boxShadow: "10px 12px 0 rgba(17,17,22,.35)"}}>
-      {coyoteKeyArt?.status === "ready" ? (
-        <Img src={staticFile(coyoteKeyArt.path)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
-      ) : (
-        <div style={{
-          width: "100%", height: "100%", display: "grid", placeContent: "center",
-          padding: 18, boxSizing: "border-box", textAlign: "center",
-          color: COLORS.ink, background: COLORS.paper, border: `2px solid ${COLORS.ink}`,
-        }}>
-          <div style={{font: "900 11px Arial, sans-serif", letterSpacing: 2, color: COLORS.blue}}>TRACE THE RATER • EDITORIAL TITLE CARD</div>
-          <div style={{marginTop: 16, font: "900 30px/1 Impact, 'Arial Narrow', sans-serif"}}>COYOTE<br />VS. ACME</div>
-          <div style={{marginTop: 14, font: "700 12px Arial, sans-serif"}}>THEATRICAL KEY ART NOT CLEARED</div>
+    <ArtPanel>
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          top: 88,
+          width: 340,
+          height: 430,
+          padding: 28,
+          boxSizing: "border-box",
+          color: COLORS.black,
+          background: COLORS.white,
+          boxShadow: "12px 14px 0 #0008",
+          rotate: "-3deg",
+          translate: `0px ${Math.sin(frame / 18) * 4}px`,
+        }}
+      >
+        <div style={{fontSize: 19, letterSpacing: 3, fontWeight: 700, color: COLORS.blue}}>IN THE COURT OF</div>
+        <div style={{fontSize: 34, marginTop: 25, fontWeight: 700}}>WILE E. COYOTE</div>
+        <div style={{fontSize: 22, marginTop: 5}}>v. ACME CORPORATION</div>
+        <div style={{height: 2, background: COLORS.black, margin: "25px 0"}} />
+        <div style={{fontSize: 19, lineHeight: 1.45, fontWeight: 700}}>COMPLAINT<br />FOR ACCOUNTABILITY</div>
+        <div style={{marginTop: 24, height: 10, background: "#1717171C"}} />
+        <div style={{marginTop: 12, height: 10, width: "82%", background: "#1717171C"}} />
+        <div style={{marginTop: 12, height: 10, width: "66%", background: "#1717171C"}} />
+        <div style={{position: "absolute", right: 22, bottom: 17, color: COLORS.red, fontSize: 27, rotate: "-13deg"}}>FILED</div>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          right: 54,
+          top: 196,
+          width: 255,
+          height: 208,
+          display: "grid",
+          placeItems: "center",
+          background: "linear-gradient(145deg,#F1BD75,#C8803A)",
+          border: "3px solid #1B1B20",
+          boxShadow: "11px 12px 0 #0007",
+          rotate: "4deg",
+        }}
+      >
+        <div style={{position: "absolute", inset: 16, border: "2px dashed #462B1E"}} />
+        <div style={{textAlign: "center", color: "#171116", position: "relative"}}>
+          <div style={{fontSize: 53, lineHeight: 1, fontWeight: 700}}>ACME</div>
+          <div style={{fontSize: 16, letterSpacing: 2, marginTop: 11}}>PRODUCT EVIDENCE</div>
         </div>
-      )}
-    </div>
+      </div>
+      <div style={{position: "absolute", right: 73, bottom: 73, color: COLORS.yellow, fontSize: 20, fontWeight: 700, letterSpacing: 2}}>
+        YEARS OF BAD LUCK → ONE BIG CASE
+      </div>
+    </ArtPanel>
   );
 }
 
-function TimelineArt() {
+function CourtroomArt() {
+  const frame = useCurrentFrame();
   return (
-    <div style={{display: "flex", flexDirection: "column", gap: 12, marginTop: 20}}>
-      {[
-        ["2023", "Completed film shelved"],
-        ["NEXT", "Ketchup Entertainment acquires distribution"],
-        ["NOW", "Theatrical release, then Paramount+"],
-      ].map(([date, text], index) => (
-        <div key={date} style={{display: "flex", alignItems: "center", gap: 12, padding: "11px 12px", background: index === 2 ? COLORS.yellow : "white", border: `2px solid ${COLORS.ink}`, boxShadow: "4px 4px 0 rgba(17,17,22,.15)"}}>
-          <div style={{fontFamily: "Impact, sans-serif", fontSize: 27, minWidth: 75, color: index === 1 ? COLORS.red : COLORS.blue}}>{date}</div>
-          <div style={{fontFamily: "Arial, sans-serif", fontWeight: 800, fontSize: 17, lineHeight: 1.15}}>{text}</div>
-        </div>
-      ))}
-    </div>
+    <ArtPanel>
+      <svg width="100%" height="100%" viewBox="0 0 770 610" style={{position: "absolute", inset: 0}}>
+        <path d="M75 186 L385 70 L695 186 Z" fill="#FFE800" opacity="0.94" />
+        <path d="M106 194 H664" stroke="#FAF9F4" strokeWidth="10" />
+        {[135, 258, 381, 504, 627].map((x) => (
+          <g key={x}>
+            <rect x={x} y="202" width="72" height="235" fill="#F6F3E9" opacity="0.94" />
+            <path d={`M${x - 10} 202 H${x + 82} M${x - 12} 438 H${x + 84}`} stroke="#1423FF" strokeWidth="8" />
+          </g>
+        ))}
+        <path d="M80 450 H690 L730 492 H40 Z" fill="#1423FF" />
+        <path d="M245 509 H525 L560 545 H210 Z" fill="#FFE800" />
+        <path d="M166 571 H602" stroke="#FAF9F4" strokeWidth="6" opacity=".8" />
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: 264,
+          top: 220,
+          color: COLORS.yellow,
+          fontSize: 24,
+          fontWeight: 700,
+          letterSpacing: 4,
+          rotate: `${Math.sin(frame / 11) * 2}deg`,
+        }}
+      >
+        ORDER IN THE COURT
+      </div>
+      <div style={{position: "absolute", left: 151, bottom: 77, fontSize: 18, color: COLORS.white, letterSpacing: 3}}>
+        CONFLICT&nbsp; • &nbsp;ARGUMENTS&nbsp; • &nbsp;REVELATIONS
+      </div>
+    </ArtPanel>
   );
 }
 
-function CorporateArt() {
-  const brands = [
-    {name: "Skydance", subject: "Skydance official logo"},
-    {name: "Paramount+", subject: "Paramount+ official logo"},
-    {name: "Warner Bros. Discovery", subject: "Warner Bros. Discovery official logo"},
-    {name: "Nickelodeon", subject: "Nickelodeon official logo"},
-    {name: "Cartoon Network", subject: "Cartoon Network official logo"},
-    {name: "HBO Max", subject: "HBO Max official logo"},
+function ConspiracyArt() {
+  const frame = useCurrentFrame();
+  return (
+    <ArtPanel>
+      <svg width="100%" height="100%" viewBox="0 0 770 610" style={{position: "absolute", inset: 0}}>
+        <path d="M170 178 L375 285 L606 176 M170 178 L194 442 L375 285 L570 442 L606 176" fill="none" stroke="#FF5364" strokeWidth="5" strokeDasharray="9 10" opacity=".9" />
+        <path d="M194 442 L570 442 M375 285 L606 176" fill="none" stroke="#FFE800" strokeWidth="4" opacity=".7" />
+        {[[170,178],[606,176],[194,442],[570,442]].map(([x,y])=>(
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="19" fill="#FFE800" stroke="#080910" strokeWidth="6" />
+        ))}
+        <circle cx="375" cy="285" r="52" fill="#1423FF" stroke="#FAF9F4" strokeWidth="6" />
+      </svg>
+      <div style={{position: "absolute", left: 304, top: 258, width: 142, textAlign: "center", fontSize: 20, fontWeight: 700}}>ACME</div>
+      <div style={{position: "absolute", left: 51, top: 91, padding: "15px 20px", background: COLORS.white, color: COLORS.black, fontSize: 17, fontWeight: 700, rotate: `${Math.sin(frame / 14) * 1.5}deg`}}>
+        PRODUCT FAILURES
+      </div>
+      <div style={{position: "absolute", right: 40, top: 86, padding: "15px 20px", background: COLORS.yellow, color: COLORS.black, fontSize: 17, fontWeight: 700}}>
+        INTERNAL FILES
+      </div>
+      <div style={{position: "absolute", left: 60, bottom: 86, padding: "15px 20px", background: COLORS.blue, color: COLORS.white, fontSize: 17, fontWeight: 700}}>
+        HIDDEN HISTORY
+      </div>
+      <div style={{position: "absolute", right: 45, bottom: 83, padding: "15px 20px", background: COLORS.white, color: COLORS.black, fontSize: 17, fontWeight: 700}}>
+        FOLLOW THE EVIDENCE
+      </div>
+    </ArtPanel>
+  );
+}
+
+function EnsembleArt() {
+  const names = [
+    ["BUGS BUNNY", COLORS.yellow],
+    ["ROAD RUNNER", COLORS.blue],
+    ["TWEETY", COLORS.white],
+    ["GRANNY", COLORS.red],
   ];
   return (
-    <div style={{marginTop: 18, padding: 12, background: "rgba(255,255,255,.55)", border: `2px solid ${COLORS.ink}`}}>
-      <div style={{font: "700 10px Arial, sans-serif", letterSpacing: 2, marginBottom: 8}}>COMPANY &amp; SERVICE BRANDS</div>
-      <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7}}>
-        {brands.map(({name, subject}) => {
-          const asset = assetManifest.assets.find((entry) => entry.subject === subject);
-          const hasLogo = asset?.status === "ready";
-          return (
-            <div key={name} style={{minHeight: 52, display: "grid", placeItems: "center", padding: "7px", boxSizing: "border-box", background: COLORS.paper, border: `1px solid ${COLORS.ink}`}}>
-              {hasLogo ? (
-                <Img src={staticFile(asset.path)} style={{maxWidth: "100%", maxHeight: 45, objectFit: "contain"}} />
-              ) : (
-                <div style={{textAlign: "center", font: "800 13px Arial, sans-serif"}}>
-                  {name}
-                  <div style={{marginTop: 3, font: "700 8px Arial, sans-serif", letterSpacing: 1}}>TEXT LABEL</div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+    <ArtPanel>
+      <div style={{position: "absolute", left: 47, top: 45, color: COLORS.muted, fontSize: 17, letterSpacing: 3}}>
+        A GROWING CAST OF FAMILIAR FACES
       </div>
-    </div>
-  );
-}
-
-function FavoriteArt() {
-  const keyArt = assetManifest.assets.find((asset) => asset.subject === "The Day the Earth Blew Up theatrical key art");
-  if (keyArt?.status === "ready") {
-    return (
-      <div style={{marginTop: 18, display: "grid", placeItems: "center", height: 320, padding: 8, background: "#19191F", border: `4px solid ${COLORS.yellow}`, boxShadow: "7px 8px 0 rgba(17,17,22,.3)"}}>
-        <Img src={staticFile(keyArt.path)} style={{width: "100%", height: "100%", objectFit: "contain"}} />
-      </div>
-    );
-  }
-  return (
-    <div style={{marginTop: 18, background: "#19191F", border: `4px solid ${COLORS.yellow}`, padding: 17, color: "white", boxShadow: "7px 8px 0 rgba(17,17,22,.3)"}}>
-      <div style={{fontFamily: "Georgia, serif", color: COLORS.yellow, fontSize: 18, letterSpacing: 2}}>TRACE THE RATER • EDITORIAL SPOTLIGHT</div>
-      <div style={{fontFamily: "Impact, sans-serif", fontSize: 37, lineHeight: 1, marginTop: 10}}>THE DAY THE EARTH BLEW UP</div>
-      <div style={{fontFamily: "Arial, sans-serif", fontSize: 17, fontWeight: 700, marginTop: 12}}>A big-screen Looney Tunes adventure that really stuck with Trace.</div>
-      <div style={{fontFamily: "Arial, sans-serif", fontSize: 9, fontWeight: 700, marginTop: 12, letterSpacing: 1}}>THEATRICAL KEY ART NOT CLEARED</div>
-    </div>
-  );
-}
-
-function BundleArt() {
-  return (
-    <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20, color: COLORS.ink}}>
-      <div style={{padding: "12px 10px", background: COLORS.paper, border: `2px solid ${COLORS.ink}`, textAlign: "center", font: "800 14px Arial, sans-serif"}}>
-        Paramount+<div style={{font: "700 8px Arial, sans-serif", marginTop: 3}}>TEXT LABEL</div>
-      </div>
-      <div style={{fontFamily: "Impact, sans-serif", fontSize: 34, color: COLORS.red}}>+</div>
-      <div style={{padding: "12px 10px", background: COLORS.paper, border: `2px solid ${COLORS.ink}`, textAlign: "center", font: "800 14px Arial, sans-serif"}}>
-        HBO Max<div style={{font: "700 8px Arial, sans-serif", marginTop: 3}}>TEXT LABEL</div>
-      </div>
-    </div>
-  );
-}
-
-function SceneContent({scene}) {
-  const frame = useCurrentFrame();
-  const seconds = frame / FPS;
-  return (
-    <>
-      <Panel scene={scene}>
-        {scene.id === "hook" && (
-          <div style={{marginTop: 18, background: COLORS.yellow, padding: "12px 15px", border: `3px solid ${COLORS.ink}`, fontFamily: "Arial, sans-serif", fontSize: 21, fontWeight: 900}}>
-            A LOONEY TUNES TWIST FOR THE STREAMING ERA
+      <div style={{position: "absolute", left: 48, right: 48, top: 119, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20}}>
+        {names.map(([name, color], index) => (
+          <div key={name} style={{
+            height: 144,
+            boxSizing: "border-box",
+            padding: 23,
+            display: "flex",
+            alignItems: "flex-end",
+            border: `2px solid ${color}`,
+            background: index % 2 ? "#1423FF28" : "#FFFFFF0A",
+            boxShadow: `7px 7px 0 ${color}22`,
+            color,
+            fontSize: 25,
+            fontWeight: 700,
+            letterSpacing: 1.3,
+          }}>
+            {name}
           </div>
-        )}
-        {scene.id === "streaming" && (
-          <>
-            <div style={{marginTop: 15, fontFamily: "Arial, sans-serif", fontWeight: 900, fontSize: 22}}>DECEMBER 18 • PARAMOUNT+</div>
-            <div style={{marginTop: 9, fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2}}>A movie with a wild distribution journey finally gets its streaming moment.</div>
-          </>
-        )}
-        {scene.id === "history" && <TimelineArt />}
-        {scene.id === "ownership" && <CorporateArt />}
-        {scene.id === "ownership" && seconds >= 50 && <BundleArt />}
-        {scene.id === "favorite" && <FavoriteArt />}
-        {scene.id === "future" && (
-          <>
-            <div style={{marginTop: 18, fontFamily: "Georgia, serif", fontSize: 22, lineHeight: 1.25}}>More Looney Tunes projects. Better opportunities for animation. A future worth building.</div>
-            <div style={{marginTop: 18, background: COLORS.blue, color: "white", padding: "12px 16px", fontFamily: "Impact, sans-serif", fontSize: 28, textAlign: "center"}}>DING DING DING!</div>
-          </>
-        )}
-      </Panel>
-      {scene.id === "streaming" && <PosterOverlay />}
-    </>
+        ))}
+      </div>
+      <div style={{position: "absolute", left: 50, bottom: 45, color: COLORS.white, fontSize: 20, fontWeight: 700, letterSpacing: 2}}>
+        AND MORE LOONEY TUNES CHARACTERS JOIN THE STORY
+      </div>
+    </ArtPanel>
   );
 }
 
-function SegmentedPresenter() {
+function AccountabilityArt() {
+  const frame = useCurrentFrame();
+  const tilt = Math.sin(frame / 17) * 3;
+  return (
+    <ArtPanel>
+      <svg width="100%" height="100%" viewBox="0 0 770 610" style={{position: "absolute", inset: 0}}>
+        <path d="M382 112 V465 M251 470 H513 M304 176 H460" stroke="#FAF9F4" strokeWidth="13" strokeLinecap="round" />
+        <path d={`M385 164 L218 ${198 + tilt} M385 164 L552 ${198 - tilt}`} stroke="#FFE800" strokeWidth="9" strokeLinecap="round" />
+        <path d={`M218 ${198 + tilt} L158 325 H278 Z`} fill="#1423FF" stroke="#FAF9F4" strokeWidth="5" />
+        <path d={`M552 ${198 - tilt} L492 325 H612 Z`} fill="#FFE800" stroke="#FAF9F4" strokeWidth="5" />
+        <circle cx="385" cy="145" r="32" fill="#FF5364" stroke="#FAF9F4" strokeWidth="7" />
+        <path d="M284 495 H487 L531 528 H241 Z" fill="#1423FF" />
+        <path d="M142 350 H294 M476 350 H628" stroke="#FAF9F4" strokeWidth="5" opacity=".7" />
+      </svg>
+      <div style={{position: "absolute", left: 64, bottom: 54, color: COLORS.yellow, fontSize: 23, letterSpacing: 4, fontWeight: 700}}>
+        ACCOUNTABILITY IS THE POINT
+      </div>
+    </ArtPanel>
+  );
+}
+
+function DeterminationArt() {
+  const frame = useCurrentFrame();
+  return (
+    <ArtPanel>
+      <div style={{position: "absolute", inset: 0, background: "linear-gradient(165deg, transparent 52%, #1423FF24 52% 100%)"}} />
+      <svg width="100%" height="100%" viewBox="0 0 770 610" style={{position: "absolute", inset: 0}}>
+        <path d="M105 493 C208 405 167 341 297 277 S421 227 504 168 S613 133 675 94" fill="none" stroke="#FFE800" strokeWidth="7" strokeDasharray="15 18" />
+        <path d="M74 535 L216 425 L328 500 M410 493 L535 369 L700 495" fill="none" stroke="#1423FF" strokeWidth="22" opacity=".78" />
+        <path d="M110 529 H675" stroke="#FAF9F4" strokeWidth="3" opacity=".35" />
+        {[0,1,2,3,4].map((step) => (
+          <g key={step} transform={`translate(${138 + step * 94} ${442 - step * 68}) rotate(-28)`} fill="#FAF9F4">
+            <ellipse cx="0" cy="0" rx="14" ry="20" />
+            <circle cx="-16" cy="-19" r="6" /><circle cx="-5" cy="-27" r="6" />
+            <circle cx="7" cy="-27" r="6" /><circle cx="17" cy="-18" r="6" />
+          </g>
+        ))}
+      </svg>
+      <div style={{position: "absolute", right: 52, top: 58, width: 249, padding: 18, background: COLORS.yellow, color: COLORS.black, fontSize: 20, fontWeight: 700, rotate: "3deg"}}>
+        STAND UP FOR YOURSELF
+      </div>
+    </ArtPanel>
+  );
+}
+
+function CanyonArt() {
+  const frame = useCurrentFrame();
+  return (
+    <ArtPanel>
+      <div style={{position: "absolute", inset: 0, background: "linear-gradient(180deg,#131D40 0%,#1A2E63 45%,#E17B54 46%,#F5BB69 100%)"}} />
+      <div style={{position: "absolute", top: 79, right: 94, width: 115, height: 115, borderRadius: "50%", background: COLORS.yellow, boxShadow: "0 0 48px #FFE80077"}} />
+      <svg width="100%" height="100%" viewBox="0 0 770 610" style={{position: "absolute", inset: 0}}>
+        <path d="M0 279 L108 212 L181 262 L287 150 L374 240 L492 128 L598 246 L683 186 L770 244 V610 H0 Z" fill="#663B50" />
+        <path d="M0 346 L101 296 L194 358 L298 240 L398 340 L489 261 L596 354 L708 282 L770 325 V610 H0 Z" fill="#9A4D46" />
+        <path d="M0 428 L131 368 L242 432 L357 334 L465 421 L582 353 L695 424 L770 398 V610 H0 Z" fill="#C65E42" />
+        <path d="M0 505 Q145 467 290 504 T580 497 T770 470 V610 H0 Z" fill="#E79550" />
+        <path d="M-20 558 C180 510 279 579 390 527 S605 489 790 532" fill="none" stroke="#FFE800" strokeWidth="7" strokeDasharray="12 16" strokeDashoffset={frame * 0.8} />
+      </svg>
+      <div style={{position: "absolute", left: 32, top: 35, padding: "11px 14px", background: "#080910D9", color: COLORS.yellow, fontSize: 15, letterSpacing: 2, fontWeight: 700}}>
+        ACME EXPOSED&nbsp; • &nbsp;CHARACTERS FREE
+      </div>
+      <div style={{position: "absolute", right: 32, top: 35, padding: "11px 14px", background: "#080910D9", color: COLORS.white, fontSize: 15, letterSpacing: 2, fontWeight: 700}}>
+        BACK TO THE CANYON
+      </div>
+      <svg width="104" height="118" viewBox="0 0 104 118" style={{position: "absolute", right: 40, top: 106, filter: "drop-shadow(0 5px 8px #0008)"}}>
+        <path d="M27 48 V30 A24 24 0 0 1 74 21" fill="none" stroke="#FFE800" strokeWidth="9" strokeLinecap="round" strokeDasharray="49 19" />
+        <rect x="17" y="46" width="70" height="61" rx="8" fill="#1423FF" stroke="#FAF9F4" strokeWidth="5" />
+        <circle cx="52" cy="72" r="6" fill="#FFE800" />
+        <path d="M52 78 V92" stroke="#FFE800" strokeWidth="5" strokeLinecap="round" />
+      </svg>
+      <div style={{position: "absolute", right: 44, bottom: 44, color: COLORS.white, fontSize: 18, letterSpacing: 2, opacity: 0.88}}>
+        {frame % 60 < 30 ? "HOMEWARD →" : "→ HOMEWARD"}
+      </div>
+    </ArtPanel>
+  );
+}
+
+function StoryArt() {
+  const steps = [
+    {number: "01", label: "CLASSIC\nRUNNING GAG", color: COLORS.white},
+    {number: "02", label: "COURTROOM\nCOMEDY", color: COLORS.blue},
+    {number: "03", label: "A CASE FOR\nJUSTICE", color: COLORS.yellow},
+  ];
+  return (
+    <ArtPanel>
+      <div style={{position: "absolute", left: 44, top: 45, color: COLORS.muted, fontSize: 17, letterSpacing: 3}}>
+        THE STORY BUILDS ON A CLASSIC
+      </div>
+      <div style={{position: "absolute", left: 40, right: 40, top: 150, display: "flex", gap: 14, alignItems: "center"}}>
+        {steps.map((step, index) => (
+          <React.Fragment key={step.number}>
+            <div style={{height: 255, flex: 1, padding: 20, boxSizing: "border-box", border: `2px solid ${step.color}`, background: "#FFFFFF09", display: "flex", flexDirection: "column", justifyContent: "space-between"}}>
+              <span style={{fontSize: 22, color: step.color, fontWeight: 700}}>{step.number}</span>
+              <span style={{fontSize: 25, fontWeight: 700, lineHeight: 1.05, whiteSpace: "pre-line"}}>{step.label}</span>
+            </div>
+            {index < steps.length - 1 && <div style={{fontSize: 34, color: COLORS.yellow}}>→</div>}
+          </React.Fragment>
+        ))}
+      </div>
+      <div style={{position: "absolute", left: 45, bottom: 80, color: COLORS.yellow, fontSize: 24, fontWeight: 700, letterSpacing: 3}}>
+        ACCOUNTABILITY + JUSTICE
+      </div>
+    </ArtPanel>
+  );
+}
+
+function VerdictArt() {
+  return (
+    <ArtPanel>
+      <div style={{position: "absolute", left: 45, top: 43, color: COLORS.muted, fontSize: 17, letterSpacing: 3}}>
+        TRACE'S PERSONAL COMPARISON
+      </div>
+      <div style={{position: "absolute", left: 44, right: 44, top: 129, display: "flex", alignItems: "stretch", gap: 18}}>
+        <div style={{flex: 1, minHeight: 265, padding: 24, boxSizing: "border-box", border: `2px solid ${COLORS.blue}`, background: "#1423FF24"}}>
+          <div style={{fontSize: 19, color: COLORS.blue, fontWeight: 700, letterSpacing: 2}}>THIS REVIEW</div>
+          <div style={{fontSize: 32, lineHeight: 1.03, marginTop: 26, fontWeight: 700}}>COYOTE<br />VS. ACME</div>
+          <div style={{fontSize: 34, color: COLORS.yellow, marginTop: 34}}>★★★★★</div>
+        </div>
+        <div style={{alignSelf: "center", color: COLORS.yellow, fontSize: 34, fontWeight: 700}}>=</div>
+        <div style={{flex: 1, minHeight: 265, padding: 24, boxSizing: "border-box", border: `2px solid ${COLORS.yellow}`, background: "#FFE80014"}}>
+          <div style={{fontSize: 19, color: COLORS.yellow, fontWeight: 700, letterSpacing: 2}}>THE COMPARISON</div>
+          <div style={{fontSize: 31, lineHeight: 1.04, marginTop: 26, fontWeight: 700}}>THE DAY THE<br />EARTH BLEW UP</div>
+          <div style={{fontSize: 34, color: COLORS.yellow, marginTop: 32}}>★★★★★</div>
+        </div>
+      </div>
+      <div style={{position: "absolute", left: 46, bottom: 69, color: COLORS.white, fontSize: 20, fontWeight: 700, letterSpacing: 2}}>
+        TWO GREAT LOONEY TUNES MOVIES
+      </div>
+    </ArtPanel>
+  );
+}
+
+function SignoffArt({frame}) {
+  return (
+    <ArtPanel>
+      <div style={{position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "radial-gradient(circle at center, #1423FF55, transparent 65%)"}}>
+        <div style={{textAlign: "center", scale: `${1 + Math.sin(frame / 6) * 0.03}`}}>
+          <div style={{fontSize: 56, color: COLORS.yellow, fontWeight: 700, letterSpacing: 2}}>DING DING DING!</div>
+          <div style={{fontSize: 34, color: COLORS.white, marginTop: 16}}>It's Trace The Rater time!</div>
+          <div style={{fontSize: 60, color: COLORS.yellow, marginTop: 24}}>★ ★ ★</div>
+        </div>
+      </div>
+    </ArtPanel>
+  );
+}
+
+function Artwork({section, frame}) {
+  switch (section.visual) {
+    case "review":
+      return <ReviewArt />;
+    case "case":
+      return <CaseArt />;
+    case "courtroom":
+      return <CourtroomArt />;
+    case "conspiracy":
+      return <ConspiracyArt />;
+    case "ensemble":
+      return <EnsembleArt />;
+    case "accountability":
+      return <AccountabilityArt />;
+    case "determination":
+      return <DeterminationArt />;
+    case "canyon":
+      return <CanyonArt />;
+    case "story":
+      return <StoryArt />;
+    case "verdict":
+      return <VerdictArt />;
+    default:
+      return <SignoffArt frame={frame} />;
+  }
+}
+
+function ReviewScene({section, index}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const seconds = frame / fps;
-  const range = PRESENTER_RANGES.find((item) => seconds >= item.start && seconds < item.end);
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const matteRef = useRef(null);
-  const keyedRef = useRef(null);
-  const segmenterRef = useRef(null);
-  const [modelReady, setModelReady] = useState(false);
-  const [modelHandle] = useState(() => delayRender("Loading local presenter segmentation model"));
-  const frameHandle = useMemo(() => delayRender(`Preparing presenter frame ${frame}`, {timeoutInMilliseconds: 120000}), [frame]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let segmenter;
-    const load = async () => {
-      try {
-        const wasm = `${staticFile("mediapipe/wasm")}/`;
-        const vision = await FilesetResolver.forVisionTasks(wasm);
-        segmenter = await ImageSegmenter.createFromOptions(vision, {
-          baseOptions: {modelAssetPath: staticFile("selfie_segmenter.tflite"), delegate: "CPU"},
-          runningMode: "IMAGE",
-          outputConfidenceMasks: true,
-          outputCategoryMask: false,
-        });
-        if (cancelled) {
-          segmenter.close();
-          return;
-        }
-        segmenterRef.current = segmenter;
-        setModelReady(true);
-        continueRender(modelHandle);
-      } catch (error) {
-        cancelRender(error);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-      segmenter?.close();
-    };
-  }, [modelHandle]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const video = videoRef.current;
-    if (!canvas || !video) return;
-    const ctx = canvas.getContext("2d", {willReadFrequently: true});
-    let cancelled = false;
-    let loadListener;
-
-    const finish = () => {
-      if (!cancelled) continueRender(frameHandle);
-    };
-    const processFrame = () => {
-      if (cancelled) return;
-      if (range && (!modelReady || !segmenterRef.current)) return;
-      if (!range) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        finish();
-        return;
-      }
-      try {
-        const result = segmenterRef.current.segment(video);
-        const labels = segmenterRef.current.getLabels();
-        const personIndex = labels.findIndex((label) => /person|foreground/i.test(label));
-        const masks = result.confidenceMasks || [];
-        const mask = masks[personIndex >= 0 ? personIndex : masks.length - 1];
-        if (!mask) throw new Error("The person-segmentation model returned no foreground mask.");
-
-        const matte = matteRef.current || document.createElement("canvas");
-        matte.width = mask.width;
-        matte.height = mask.height;
-        matteRef.current = matte;
-        const matteContext = matte.getContext("2d", {willReadFrequently: true});
-        const matteImage = matteContext.createImageData(mask.width, mask.height);
-        const confidence = mask.getAsFloat32Array();
-        for (let index = 0; index < confidence.length; index += 1) {
-          const value = Math.max(0, Math.min(1, (confidence[index] - 0.12) / 0.74));
-          const x = index % mask.width;
-          const y = Math.floor(index / mask.width);
-          const edge = Math.min(1, x / 8, (mask.width - 1 - x) / 8, y / 6, (mask.height - 1 - y) / 4);
-          const alpha = Math.round(value * value * (3 - 2 * value) * edge * 255);
-          const pixel = index * 4;
-          matteImage.data[pixel] = 255;
-          matteImage.data[pixel + 1] = 255;
-          matteImage.data[pixel + 2] = 255;
-          matteImage.data[pixel + 3] = alpha;
-        }
-        matteContext.putImageData(matteImage, 0, 0);
-
-        const keyed = keyedRef.current || document.createElement("canvas");
-        keyed.width = 720;
-        keyed.height = 1280;
-        keyedRef.current = keyed;
-        const keyedContext = keyed.getContext("2d", {willReadFrequently: true});
-        keyedContext.clearRect(0, 0, keyed.width, keyed.height);
-        keyedContext.drawImage(video, 0, 0, keyed.width, keyed.height);
-        keyedContext.globalCompositeOperation = "destination-in";
-        keyedContext.drawImage(matte, 0, 0, keyed.width, keyed.height);
-        keyedContext.globalCompositeOperation = "source-over";
-        masks.forEach((item) => item.close());
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(keyed, 0, 300, 720, 980, 0, 0, canvas.width, canvas.height);
-        finish();
-      } catch (error) {
-        cancelRender(error);
-      }
-    };
-
-    const seek = () => {
-      if (cancelled) return;
-      if (!range) {
-        processFrame();
-        return;
-      }
-      if (!modelReady || !segmenterRef.current) return;
-      if (video.readyState < 2) {
-        loadListener = () => seek();
-        video.addEventListener("loadeddata", loadListener, {once: true});
-        return;
-      }
-      const target = Math.min(frame / fps, 79.85);
-      if (Math.abs(video.currentTime - target) < 1 / (fps * 2) && !video.seeking) {
-        processFrame();
-        return;
-      }
-      video.currentTime = target;
-      const waitForSeek = () => {
-        if (cancelled) return;
-        if (video.readyState >= 2 && !video.seeking && Math.abs(video.currentTime - target) < 1 / (fps * 2)) {
-          processFrame();
-          return;
-        }
-        requestAnimationFrame(waitForSeek);
-      };
-      requestAnimationFrame(waitForSeek);
-    };
-
-    seek();
-    return () => {
-      cancelled = true;
-      if (loadListener) video.removeEventListener("loadeddata", loadListener);
-    };
-  }, [frame, frameHandle, fps, modelReady, range]);
-
-  const enter = range ? interpolate(seconds, [range.start, range.start + 0.55], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}) : 0;
-  const leave = range ? interpolate(seconds, [range.end - 0.55, range.end], [1, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"}) : 0;
-  const visible = Math.min(enter, leave);
-  const direction = range?.side === "left" ? -1 : 1;
-  const targetX = direction * (direction < 0 ? 240 : 300);
-  const offscreenX = direction * 820;
-  const x = interpolate(visible, [0, 1], [offscreenX, targetX]);
-  const scale = 0.98 + Math.sin(seconds * 1.7) * 0.003;
-
+  const entrance = spring({frame, fps, config: {damping: 17, stiffness: 110}});
+  const opacity = interpolate(frame, [0, 7, 12], [0, 0.7, 1], {
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   return (
-    <>
-      <video
-        ref={videoRef}
-        src={staticFile("presenter.mp4")}
-        muted
-        playsInline
-        preload="auto"
-        style={{position: "absolute", width: 2, height: 2, left: -10, top: -10, opacity: 0, pointerEvents: "none"}}
-      />
-      <div style={{
-        position: "absolute", zIndex: 25, left: 0, bottom: 0, width: 720, height: 980, overflow: "hidden",
-        opacity: visible,
-        transform: `translate(${x}px, -10px) scale(${scale})`,
-        transformOrigin: "bottom center",
-        filter: "drop-shadow(0 10px 14px rgba(0,0,0,.25))",
-      }}>
-        <canvas ref={canvasRef} width={720} height={980} style={{position: "absolute", left: 0, top: 0, width: 720, height: 980}} />
+    <Stage chapter={section.eyebrow} progress={(index + 1) / (production.sections.length + 1)}>
+      <div
+        style={{
+          position: "absolute",
+          left: 104,
+          top: 264,
+          width: 820,
+          opacity,
+          translate: `${interpolate(entrance, [0, 1], [-42, 0])}px 0px`,
+        }}
+      >
+        <SceneHeading section={section} />
       </div>
-    </>
+      <div
+        style={{
+          opacity,
+          scale: `${interpolate(entrance, [0, 1], [0.94, 1])}`,
+          translate: `${interpolate(entrance, [0, 1], [44, 0])}px 0px`,
+        }}
+      >
+        <Artwork section={section} frame={frame} />
+      </div>
+    </Stage>
   );
 }
 
-function CaptionBox() {
+function Outro() {
   const frame = useCurrentFrame();
-  const seconds = frame / FPS;
-  const current = CAPTIONS.find(([start, end]) => seconds >= start && seconds < end);
+  const {fps} = useVideoConfig();
+  const enter = spring({frame: frame - 2, fps, config: {damping: 16, stiffness: 100}});
+  return (
+    <Stage chapter="SIGNING OFF" progress={1}>
+      <div
+        style={{
+          position: "absolute",
+          inset: "185px 120px 130px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+          opacity: enter,
+          scale: `${interpolate(enter, [0, 1], [0.94, 1])}`,
+        }}
+      >
+        <Logo width={340} />
+        <div style={{marginTop: 38, fontSize: 62, color: COLORS.yellow, fontWeight: 700}}>
+          DING DING DING!
+        </div>
+        <div style={{marginTop: 13, fontSize: 34, color: COLORS.white, fontWeight: 700}}>
+          It's Trace The Rater time!
+        </div>
+        <div style={{marginTop: 28, fontSize: 22, color: COLORS.muted, letterSpacing: 3}}>
+          MOVIES&nbsp; • &nbsp;TELEVISION&nbsp; • &nbsp;CULTURE
+        </div>
+      </div>
+    </Stage>
+  );
+}
+
+function NarrationTrack() {
+  return (
+    <Sequence name="Narration — replaceable voice recording" from={INTRO_FRAMES} durationInFrames={NARRATION_FRAMES}>
+      <Audio name="Narration" src={staticFile("narration.wav")} />
+    </Sequence>
+  );
+}
+
+function ScoreTrack() {
+  const frame = useCurrentFrame();
+  return (
+    <Audio
+      name="Original background score"
+      src={staticFile("score.wav")}
+      volume={interpolate(frame, [0, 30, DURATION_IN_FRAMES - 60, DURATION_IN_FRAMES], [0, production.scoreVolume, production.scoreVolume, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })}
+    />
+  );
+}
+
+function SoundEffectTrack() {
+  return <Audio name="Intro and transition bells" src={staticFile("sound-effects.wav")} volume={0.75} />;
+}
+
+function CaptionTrack() {
+  const frame = useCurrentFrame();
+  const narrationFrame = frame - INTRO_FRAMES;
+  const currentTimeMs = (narrationFrame / FPS) * 1000;
+  const current = captions.captions.find((caption) => (
+    currentTimeMs >= caption.startMs && currentTimeMs < caption.endMs
+  ));
   if (!current) return null;
-  const age = frame - current[0] * FPS;
-  const y = interpolate(age, [0, 10], [35, 0], {extrapolateRight: "clamp"});
+
   return (
-    <div style={{
-      position: "absolute", zIndex: 40, bottom: 66, left: 32, right: 32,
-      transform: `translateY(${y}px)`,
-      padding: "17px 20px", minHeight: 74, boxSizing: "border-box",
-      background: "rgba(17,17,22,.94)", borderLeft: `10px solid ${COLORS.yellow}`,
-      color: "white", fontFamily: "Arial, sans-serif", fontWeight: 800, fontSize: 24, lineHeight: 1.2,
-      boxShadow: "0 8px 20px rgba(0,0,0,.25)",
-    }}>
-      {current[2]}
+    <div
+      style={{
+        position: "absolute",
+        left: 138,
+        right: 138,
+        bottom: 94,
+        zIndex: 20,
+        padding: "15px 26px",
+        background: "rgba(8,9,16,.91)",
+        borderLeft: `7px solid ${COLORS.yellow}`,
+        color: COLORS.white,
+        fontSize: 25,
+        fontWeight: 700,
+        lineHeight: 1.18,
+        textAlign: "center",
+        fontFamily: "League Spartan, Arial, sans-serif",
+        boxShadow: "0 8px 22px #0007",
+      }}
+    >
+      {current.text}
     </div>
   );
 }
 
-function ChapterWipe() {
-  const frame = useCurrentFrame();
-  const boundary = SCENES.slice(1).find((scene) => Math.abs(frame - scene.start * FPS) <= 9);
-  if (!boundary) return null;
-  const local = frame - boundary.start * FPS;
-  const width = interpolate(local, [-9, 0, 9], [0, 720, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp"});
+export function CoyoteVsAcmeReview() {
   return (
-    <div style={{position: "absolute", zIndex: 35, top: 600, left: 0, height: 22, width, background: COLORS.yellow, borderTop: `4px solid ${COLORS.ink}`, borderBottom: `4px solid ${COLORS.ink}`}} />
-  );
-}
-
-function ProgressFooter() {
-  const frame = useCurrentFrame();
-  const progress = frame / (FPS * DURATION_SECONDS);
-  return (
-    <div style={{position: "absolute", zIndex: 50, bottom: 0, left: 0, right: 0, height: 32, background: COLORS.ink, borderTop: `5px solid ${COLORS.yellow}`, color: "white", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 24px", fontFamily: "Arial, sans-serif", fontSize: 13, fontWeight: 900, letterSpacing: 1}}>
-      <span>TRACE THE RATER • ANIMATION DESERVES A FUTURE</span>
-      <span>{Math.floor(progress * 100)}%</span>
-      <div style={{position: "absolute", left: 0, top: -5, height: 5, width: `${progress * 100}%`, background: COLORS.blue}} />
-    </div>
-  );
-}
-
-export function CoyoteVsAcme() {
-  const frame = useCurrentFrame();
-  const scene = sceneAt(frame / FPS);
-  return (
-    <AbsoluteFill style={{backgroundColor: COLORS.paper, overflow: "hidden", fontFamily: "Arial, sans-serif"}}>
-      <Audio src={staticFile("narration.mp4")} />
-      <PaperBackdrop scene={scene} />
-      <BrandHeader />
-      <SceneContent scene={scene} />
-      <SegmentedPresenter />
-      <CaptionBox />
-      <ChapterWipe />
-      <ProgressFooter />
+    <AbsoluteFill style={{backgroundColor: COLORS.black}}>
+      <Sequence name="Animated brand and title" from={0} durationInFrames={INTRO_FRAMES}>
+        <Intro />
+      </Sequence>
+      {timedSections.map((section, index) => (
+        <Sequence
+          key={section.id}
+          name={section.eyebrow}
+          from={section.from}
+          durationInFrames={section.duration}
+        >
+          <ReviewScene section={section} index={index} />
+        </Sequence>
+      ))}
+      <Sequence name="Trace The Rater sign-off" from={INTRO_FRAMES + NARRATION_FRAMES} durationInFrames={OUTRO_FRAMES}>
+        <Outro />
+      </Sequence>
+      <NarrationTrack />
+      <ScoreTrack />
+      <SoundEffectTrack />
+      <CaptionTrack />
     </AbsoluteFill>
   );
 }

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "title": "Coyote vs. Acme",
+  "subtitle": "A Looney Tunes Movie That Delivers!",
+  "narration": "private-media/narration.m4a",
+  "introSeconds": 3,
+  "outroSeconds": 3,
+  "signature": "DING DING DING! It's Trace The Rater time!",
+  "scoreVolume": 0.34,
+  "sections": [
+    {
+      "id": "hook",
+      "eyebrow": "THE VERDICT",
+      "title": "A LOONEY TUNES\nMOVIE THAT DELIVERS",
+      "highlight": "DELIVERS",
+      "visual": "review",
+      "script": [
+        "After finally watching Coyote vs. Acme last night, I can confidently say this movie is amazing! It was equally good as The Day the Earth Blew Up, delivering a fantastic combination of classic Looney Tunes humor, courtroom comedy, corporate conspiracy, and genuinely entertaining storytelling."
+      ]
+    },
+    {
+      "id": "lawsuit",
+      "eyebrow": "THE CASE",
+      "title": "ONE COYOTE.\nONE BIG LAWSUIT.",
+      "highlight": "LAWSUIT",
+      "visual": "case",
+      "script": [
+        "The movie follows Wile E. Coyote as he finally gains the courage to sue Acme Corporation after years of disastrous experiences with its products."
+      ]
+    },
+    {
+      "id": "courtroom",
+      "eyebrow": "OBJECTION: THINGS GET COMPLICATED",
+      "title": "COURTROOM\nCHAOS",
+      "highlight": "CHAOS",
+      "visual": "courtroom",
+      "script": [
+        "What initially seems like a straightforward legal case quickly spirals into courtroom conflicts, heated arguments, unexpected revelations, and a much bigger conspiracy involving the corporation."
+      ]
+    },
+    {
+      "id": "conspiracy",
+      "eyebrow": "FOLLOW THE EVIDENCE",
+      "title": "ACME'S SECRETS\nCOME TO LIGHT",
+      "highlight": "SECRETS",
+      "visual": "conspiracy",
+      "script": [
+        "As Wile E. Coyote, Kevin Avery, and Paige Avery struggle to expose Acme's secrets, Buddy Crane and Foghorn Leghorn do everything they can to prevent the corporation's dark history from being revealed."
+      ]
+    },
+    {
+      "id": "ensemble",
+      "eyebrow": "THE LOONEY TUNES CREW",
+      "title": "FAMILIAR FACES.\nBIGGER STAKES.",
+      "highlight": "BIGGER STAKES",
+      "visual": "ensemble",
+      "script": [
+        "Meanwhile, Bugs Bunny, Road Runner, Tweety, Granny, and other familiar Looney Tunes characters become increasingly involved in the unfolding events."
+      ]
+    },
+    {
+      "id": "accountability",
+      "eyebrow": "THE STORY'S BIG IDEA",
+      "title": "CORPORATE\nACCOUNTABILITY",
+      "highlight": "ACCOUNTABILITY",
+      "visual": "accountability",
+      "script": [
+        "The story's biggest strength is how it transforms a classic Looney Tunes running gag into a compelling narrative about corporate accountability and justice."
+      ]
+    },
+    {
+      "id": "determination",
+      "eyebrow": "A CARTOON GAG WITH HEART",
+      "title": "JUSTICE FOR\nWILE E. COYOTE",
+      "highlight": "JUSTICE",
+      "visual": "determination",
+      "script": [
+        "Wile E. Coyote's determination to stand up for himself gives the movie a surprisingly meaningful foundation, while the outrageous courtroom antics and cartoon chaos keep it entertaining."
+      ]
+    },
+    {
+      "id": "payoff",
+      "eyebrow": "THE PAYOFF",
+      "title": "CONSEQUENCES.\nFREEDOM. HOME.",
+      "highlight": "HOME",
+      "visual": "canyon",
+      "script": [
+        "The conclusion is particularly satisfying, with Acme's conspirators finally facing consequences, the captured cartoon characters being freed, and Wile E. Coyote ultimately returning to his canyon with the Road Runner."
+      ]
+    },
+    {
+      "id": "nuance",
+      "eyebrow": "A NOTE ON THE STORY",
+      "title": "A LOT OF MOVING\nPARTS. WELL TOLD.",
+      "highlight": "WELL TOLD",
+      "visual": "story",
+      "script": [
+        "Although it took me some time to fully understand the plot and all the character connections, I think the storytelling is exceptionally well done."
+      ]
+    },
+    {
+      "id": "verdict",
+      "eyebrow": "TRACE'S FINAL TAKE",
+      "title": "MORE THAN\nA CARTOON COMEDY",
+      "highlight": "MORE THAN",
+      "visual": "verdict",
+      "script": [
+        "Overall, Coyote vs. Acme is a wonderful Looney Tunes movie that combines the franchise's classic humor with a surprisingly ambitious story. It deserves to be appreciated as more than just another cartoon comedy."
+      ]
+    },
+    {
+      "id": "signoff",
+      "eyebrow": "TRACE THE RATER",
+      "title": "DING DING DING!",
+      "highlight": "DING DING DING!",
+      "visual": "signoff",
+      "script": [
+        "DING DING DING! It's Trace The Rater time!"
+      ]
+    }
+  ],
+  "visualPolicy": {
+    "default": "Original Remotion graphics and typography; no generated characters or imitation movie scenes.",
+    "movieArtwork": "Not used. Add promotional artwork or stills only after verifying permission and recording provenance.",
+    "sound": "Local narration, an original synthesized score, and original bell cues."
+  }
+}

@@ -90,4 +90,11 @@
       <image:loc>https://tracetherater.github.io/assets/clipse-hell-hath-no-fury-thumbnail.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://tracetherater.github.io/coyote-vs-acme-review.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <image:image>
+      <image:loc>https://tracetherater.github.io/assets/coyote-vs-acme-review-poster.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>

@@ -1,25 +1,24 @@
 # Coyote vs. Acme — Trace The Rater
 
-A 9:16 Remotion edit styled after the WSU AI Club's newspaper explainer, with animated editorial cards, transitions, captions, and a presenter cutout that slides in and out of frame. Until cleared key art is supplied, the Coyote vs. Acme segment uses a clearly labeled editorial title card rather than a fabricated poster. Corporate and service names are presented as plain text, not simulated logos.
+A 16:9, 1920×1080 Remotion movie review at 30 fps. It uses the supplied narration, Trace The Rater's logo and colors, League Spartan typography, original animated editorial graphics, captions, a locally synthesized music bed, and restrained transition bells. No movie stills, promotional art, or fabricated character scenes are included; add film artwork only after independently verifying permission and recording its provenance.
 
-## Local media setup
+## Narration
 
-Put the presenter recording at `private-media/body.mp4`. The recording was not shot on a green screen, so the composition uses MediaPipe's on-device selfie-segmentation model to remove the room background. The video itself stays local; the Remotion render uses a compact 720×1280 proxy and a separate audio track.
-
-The WSU AI Club reference clip can be kept in `private-media/` for reference. It is not included in the exported video.
+The source recording is `private-media/narration.m4a`. Replace that file to swap in a new voice recording, then run the same preview or render command again. The preparation script converts it locally to `public/narration.wav` and regenerates the music, sound effects, estimated scene timing, and captions. Private source media and generated assets are ignored by Git.
 
 ## Preview and render
 
 ```bash
 npm install
 npm start
+npm run render:preview
 npm run render
 ```
 
-`npm start` and `npm run render` create the local video/audio proxies from `private-media/body.mp4` before opening Remotion or rendering. The final file is written to `out/coyote-vs-acme.mp4`.
+`npm start` opens Remotion Studio. `npm run render:preview` exports the complete composition to `out/coyote-vs-acme-preview.mp4`; `npm run render` exports a higher-quality version to `out/coyote-vs-acme.mp4`. The generated `out/coyote-vs-acme.srt` captions can be used as a starting point and should be checked against the recording before publishing.
 
-The attached video, generated proxies, and voice track are excluded from Git. Only publish the final edit if the presenter has approved it for public release.
+## Editing and assets
 
-## Visual assets and rights
+Edit the scene copy, narration script, title, and sound-bed settings in `production.json`; edit scene artwork and animation in `src/index.jsx`. Scene timings and captions are estimated from the script's word counts, so verify them against the recording before publishing. The preparation script regenerates `public/production-timing.json`; for precise timing, adjust `scripts/prepare-review.cjs` and rerun preparation.
 
-`asset-manifest.json` records the movie key art and official network/company logos that still need rights-cleared files, plus their scene mappings and typography fallbacks. Add only assets you are authorized to use, fill in their verified source, license, and attribution, then change the entry to `ready`. Run `npm run assets:check` before preview or render; the render scripts run it automatically. Remotion's `<Img>` waits for registered images to load.
+`asset-manifest.json` records the creator-owned logo used in the composition. Other visuals are native Remotion graphics in source, not downloaded images. Run `npm run assets:check` before preview or render; both scripts run it automatically.

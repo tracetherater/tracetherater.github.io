@@ -1,12 +1,13 @@
 {
   "name": "coyote-vs-acme-2026",
   "version": "1.0.0",
-  "description": "A vertical, narration-led TTR edit inspired by the WSU AI Club's NVIDIA explainer: editorial newspaper cards, bold kinetic headlines, paper panels, fast chapter changes, and a persistent brand frame.",
+  "description": "A 16:9 Trace The Rater review of Coyote vs. Acme with original animated editorial graphics.",
   "main": "src/index.jsx",
   "scripts": {
     "assets:check": "node ../../scripts/validate-remotion-assets.cjs",
-    "start": "npm run assets:check && node scripts/prepare-media.cjs && remotion studio src/index-root.jsx",
-    "render": "npm run assets:check && node scripts/prepare-media.cjs && remotion render src/index-root.jsx CoyoteVsAcme out/coyote-vs-acme.mp4",
+    "start": "npm run assets:check && node scripts/prepare-review.cjs && remotion studio src/index-root.jsx",
+    "render:preview": "npm run assets:check && node scripts/prepare-review.cjs && remotion render src/index-root.jsx CoyoteVsAcmeReview out/coyote-vs-acme-preview.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p --color-space=bt709 --concurrency=2",
+    "render": "npm run assets:check && node scripts/prepare-review.cjs && remotion render src/index-root.jsx CoyoteVsAcmeReview out/coyote-vs-acme.mp4 --codec=h264 --crf=19 --pixel-format=yuv420p --color-space=bt709 --concurrency=2",
     "upgrade": "npm install remotion@latest @remotion/cli@latest @remotion/transitions@latest"
   },
   "keywords": [],
@@ -14,8 +15,10 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@fontsource/league-spartan": "^5.3.1",
     "@remotion/cli": "^4.0.549",
     "@remotion/transitions": "^4.0.549",
+    "ffmpeg-static": "^5.3.0",
     "remotion": "^4.0.549"
   },
   "devDependencies": {
