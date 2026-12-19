@@ -6,6 +6,10 @@ import {
   HollywoodAnimation,
   HollywoodAnimationThumbnail,
 } from "./index";
+import {
+  TRACE_THE_RATER_DURATION_IN_FRAMES,
+  TraceTheRaterProduction,
+} from "./production";
 
 const Root = () => (
   <>
@@ -24,6 +28,14 @@ const Root = () => (
       fps={FPS}
       width={1280}
       height={720}
+    />
+    <Composition
+      id="TraceTheRaterProduction"
+      component={TraceTheRaterProduction}
+      durationInFrames={TRACE_THE_RATER_DURATION_IN_FRAMES}
+      fps={FPS}
+      width={1920}
+      height={1080}
     />
   </>
 );

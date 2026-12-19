@@ -22,7 +22,11 @@ video-projects/hollywood-animation-2026/node_modules/
 video-projects/hollywood-animation-2026/private-media/
 video-projects/hollywood-animation-2026/public/narration.wav
 video-projects/hollywood-animation-2026/public/score.wav
+video-projects/hollywood-animation-2026/public/sound-effects.wav
 video-projects/hollywood-animation-2026/public/narration-duration.json
+video-projects/hollywood-animation-2026/public/production-captions.json
+video-projects/hollywood-animation-2026/public/production-timing.json
+video-projects/hollywood-animation-2026/public/captions.local.json
 video-projects/hollywood-animation-2026/out/
 video-projects/clipse-hell-hath-no-fury-2026/node_modules/
 video-projects/clipse-hell-hath-no-fury-2026/private-media/

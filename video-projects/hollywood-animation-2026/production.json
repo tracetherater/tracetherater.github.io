@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "title": "Hollywood's Animation Experiment",
+  "subtitle": "Why are live-action franchises becoming cartoons?",
+  "narration": "private-media/narration.m4a",
+  "introSeconds": 4,
+  "outroSeconds": 3,
+  "signature": "DING DING DING! It's Trace The Rater time!",
+  "scoreVolume": 0.9,
+  "sections": [
+    {
+      "title": "HOLLYWOOD'S ANIMATION EXPERIMENT",
+      "eyebrow": "THE SAME FRANCHISE. A DIFFERENT MEDIUM.",
+      "visualLabels": ["LIVE-ACTION", "ANIMATION", "STORY"],
+      "visualSearch": "animation production artists film studio",
+      "script": [
+        "What happens when Hollywood takes a successful live-action franchise and decides to bring it back through animation?",
+        "Is it an opportunity to tell stories that wouldn't otherwise be possible, a business strategy to keep recognizable properties alive, or simply another attempt to capitalize on an established audience?",
+        "Well, animation has always been capable of telling stories that live-action productions cannot easily accomplish.",
+        "But there's an interesting development happening in entertainment: established live-action franchises are increasingly exploring animation as another way to continue their stories."
+      ]
+    },
+    {
+      "title": "TED, REIMAGINED",
+      "eyebrow": "A LIVE-ACTION COMEDY RETURNS IN ANIMATION",
+      "visualLabels": ["FEATURE FILM", "LIVE-ACTION", "ANIMATED"],
+      "visualSearch": "Seth MacFarlane Ted television series",
+      "script": [
+        "And one of the latest examples is Ted: The Animated Series.",
+        "The franchise, originally introduced through the 2012 comedy film Ted, has expanded through a sequel and a live-action television prequel.",
+        "Now, Seth MacFarlane is bringing the franchise back in animated form.",
+        "The upcoming series premieres December 17 on Peacock, with eight episodes arriving at launch.",
+        "MacFarlane returns as the voice of Ted, alongside Mark Wahlberg, Amanda Seyfried, and Jessica Barth, who reprise their respective roles.",
+        "But why animation?"
+      ]
+    },
+    {
+      "title": "A CREATIVE CHOICE — AND A PRACTICAL ONE",
+      "eyebrow": "THE PRODUCTION MATH",
+      "visualLabels": ["CREATIVE", "PRACTICAL", "PRODUCTION"],
+      "visualSearch": "computer animation film production studio",
+      "script": [
+        "According to MacFarlane, one consideration was economic.",
+        "Creating Ted through computer-generated imagery for a live-action production is expensive.",
+        "Animation provides another way to continue the franchise while making the production more practical.",
+        "That's an interesting point because animation isn't necessarily just an artistic decision.",
+        "It can also be a production decision.",
+        "And that brings us to a much bigger question: What exactly does animation offer an established entertainment franchise?"
+      ]
+    },
+    {
+      "title": "A DIFFERENT KIND OF VISUAL FREEDOM",
+      "eyebrow": "WHAT THE MEDIUM MAKES POSSIBLE",
+      "visualLabels": ["IMAGINE", "DESIGN", "BUILD"],
+      "visualSearch": "animation storyboard artist drawing studio",
+      "script": [
+        "For starters, animation gives filmmakers and television creators a different level of visual flexibility.",
+        "Characters can interact with environments, situations, and exaggerated scenarios without being limited by the same physical production requirements associated with live-action filmmaking.",
+        "That doesn't mean animation is automatically cheaper or easier to produce.",
+        "High-quality animation requires talented artists, animators, voice performers, writers, production teams, and substantial financial investment.",
+        "However, the medium can offer creative opportunities that would be considerably more complicated to achieve through live-action production."
+      ]
+    },
+    {
+      "title": "FAMILIAR CHARACTERS, NEW PERFORMANCES",
+      "eyebrow": "VOICE IS A PERFORMANCE MEDIUM",
+      "visualLabels": ["CHARACTER", "VOICE", "PERFORMANCE"],
+      "visualSearch": "voice actor recording studio microphone",
+      "script": [
+        "And there's another advantage: recognizable characters can continue their stories without necessarily requiring every original performer to appear on camera.",
+        "Voice acting is an entirely different performance discipline, and audiences can still recognize familiar characters through their voices, personalities, dialogue, and relationships."
+      ]
+    },
+    {
+      "title": "ANIMATION INSIDE ESTABLISHED UNIVERSES",
+      "eyebrow": "ONE STORY WORLD. MULTIPLE FORMATS.",
+      "visualLabels": ["ONE WORLD", "NEW FORMAT", "MORE STORIES"],
+      "visualSearch": "television animation production crew",
+      "script": [
+        "Of course, Ted isn't the first entertainment property to explore animation after establishing itself in another medium.",
+        "Star Trek, for example, expanded its television universe through Star Trek: Lower Decks, an animated comedy that explores another corner of the franchise.",
+        "Other entertainment properties have also experimented with animated spin-offs, special presentations, and stories that expand their existing universes.",
+        "These examples demonstrate that animation doesn't have to exist separately from live-action entertainment.",
+        "Both mediums can contribute to the same fictional universe."
+      ]
+    },
+    {
+      "title": "THE BUSINESS OF BEING RECOGNIZABLE",
+      "eyebrow": "FRANCHISES HAVE A HEAD START",
+      "visualLabels": ["FAMILIAR", "DISCOVERABLE", "MARKETABLE"],
+      "visualSearch": "Hollywood film studio lot exterior",
+      "image": "images/commons/grease-audience-amsterdam-1978.jpg",
+      "imageCredit": "Archival Grease audience, Amsterdam (1978) | Hans van Dijk / Anefo | CC0",
+      "script": [
+        "But let's talk about the business side of this development.",
+        "Hollywood studios have a financial incentive to invest in properties audiences already recognize.",
+        "Established franchises come with existing characters, stories, and potential audiences.",
+        "That recognition can make a project easier to market than an entirely unfamiliar property."
+      ]
+    },
+    {
+      "title": "RECOGNITION ISN'T THE SAME AS QUALITY",
+      "eyebrow": "AUDIENCES STILL EXPECT A REASON TO CARE",
+      "visualLabels": ["NOSTALGIA", "QUALITY", "REASON TO CARE"],
+      "visualSearch": "film audience cinema theater",
+      "script": [
+        "However, there's a difference between using an established franchise as a foundation for creative storytelling and simply relying on nostalgia to attract viewers.",
+        "Audiences still expect quality.",
+        "A recognizable character doesn't automatically guarantee an entertaining television series.",
+        "A successful adaptation needs compelling writing, appropriate storytelling, and a reason to exist beyond reminding people that a particular franchise is still around.",
+        "And this is where I think studios should pay particular attention."
+      ]
+    },
+    {
+      "title": "ANIMATION IS NOT A BACKUP PLAN",
+      "eyebrow": "A MEDIUM WITH ITS OWN CREATIVE IDENTITY",
+      "visualLabels": ["CREATIVE CHOICE", "NOT A FALLBACK", "EQUAL MEDIUM"],
+      "visualSearch": "animation artists working studio",
+      "script": [
+        "Instead of treating animation as an emergency backup plan whenever a live-action production becomes too expensive, entertainment companies should recognize animation as a legitimate creative medium with its own opportunities.",
+        "There are audiences who genuinely appreciate animated storytelling, whether they're watching traditional cartoons, adult animation, animated dramas, or adaptations of established live-action properties.",
+        "Animation should not be viewed as an inferior alternative to live-action entertainment.",
+        "They're different storytelling mediums, and both deserve opportunities to succeed."
+      ]
+    },
+    {
+      "title": "WHAT COMES NEXT FOR TED?",
+      "eyebrow": "THE FORMAT IS ONLY THE BEGINNING",
+      "visualLabels": ["FRANCHISE", "FORMAT", "FUTURE"],
+      "visualSearch": "animation production storyboard film",
+      "script": [
+        "Now, returning to Ted: The Animated Series, I'm particularly interested in seeing how this production continues the franchise while taking advantage of animation.",
+        "The series picks up twelve years after Ted 2, following Ted and John as they navigate adulthood, family responsibilities, and their continued friendship.",
+        "Whether the animated format ultimately makes this particular franchise better is something audiences will have to decide after watching it.",
+        "But the larger conversation is worth having.",
+        "Are studios genuinely exploring new creative opportunities through animation, or are they primarily using familiar intellectual properties to maintain audience interest?",
+        "I think the answer can be both.",
+        "A familiar franchise can provide a foundation for something genuinely entertaining and original.",
+        "However, audiences should continue demanding more than recycled concepts and recognizable characters.",
+        "At the end of the day, animation isn't simply a different way to draw characters we've already seen.",
+        "It's an entire storytelling medium with its own artistic possibilities, production methods, and creative identity.",
+        "And perhaps the future of entertainment will involve more collaboration between live-action and animation rather than treating them as competing formats.",
+        "What do you think?",
+        "Should Hollywood continue expanding live-action franchises through animation, or would you rather see studios invest more heavily in original animated productions?",
+        "Let me know in the comments.",
+        "And remember, this is Trace The Rater, bringing you media and lifestyle journalism from an eclectic perspective.",
+        "DING DING DING! It's Trace The Rater time!"
+      ]
+    }
+  ],
+  "visualPolicy": {
+    "default": "Original animated editorial graphics and typography; no generated characters or imitation key art.",
+    "searchProvider": "Wikimedia Commons",
+    "allowedLicenses": ["Public domain", "CC0", "CC BY", "CC BY-SA"],
+    "requireLocalApprovedAssets": true,
+    "copyrightedPromotion": "Use only when the producer has independently verified permission and recorded it in the asset manifest."
+  }
+}

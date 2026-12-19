@@ -10,6 +10,18 @@
       "license": "Creator-owned Trace The Rater branding",
       "attribution": "Trace The Rater",
       "usedIn": ["opening", "closing"]
+    },
+    {
+      "subject": "Grease audience outside the Leidsepleintheater, Amsterdam, 1978",
+      "category": "movies",
+      "status": "ready",
+      "path": "images/commons/grease-audience-amsterdam-1978.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Film_Grease_met_John_Travolta_nog_steeds_succes_lang_rij_wachtenden_voor_bios,_Bestanddeelnr_930-0604.jpg",
+      "license": "CC0 1.0 Universal Public Domain Dedication",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "attribution": "Hans van Dijk for Anefo; collection of the Nationaal Archief, Netherlands. Archival photograph of a 1978 audience queue for Grease.",
+      "changes": "Cropped and slowly zoomed for the editorial video.",
+      "usedIn": ["THE BUSINESS OF BEING RECOGNIZABLE"]
     }
   ],
   "visualPolicy": "Represent named properties with editorial typography and diagrams unless rights-cleared artwork is supplied; do not create imitation character art or posters."
