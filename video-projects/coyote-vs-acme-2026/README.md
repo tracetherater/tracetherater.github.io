@@ -13,12 +13,15 @@ npm install
 npm start
 npm run render:preview
 npm run render
+npm run render:thumbnail
 ```
 
 `npm start` opens Remotion Studio. `npm run render:preview` exports the complete composition to `out/coyote-vs-acme-preview.mp4`; `npm run render` exports a higher-quality version to `out/coyote-vs-acme.mp4`. The generated `out/coyote-vs-acme.srt` captions can be used as a starting point and should be checked against the recording before publishing.
 
+`npm run render:thumbnail` exports the editable 1280×720 branded video thumbnail to `../../assets/coyote-vs-acme-review-thumbnail.png`.
+
 ## Editing and assets
 
-Edit the scene copy, narration script, title, and sound-bed settings in `production.json`; edit scene artwork and animation in `src/index.jsx`. Scene timings and captions are estimated from the script's word counts, so verify them against the recording before publishing. The preparation script regenerates `public/production-timing.json`; for precise timing, adjust `scripts/prepare-review.cjs` and rerun preparation.
+Edit the scene copy, narration script, title, and sound-bed settings in `production.json`; edit scene artwork and animation in `src/index.jsx`. Edit the review thumbnail in `src/thumbnail.jsx`. Scene timings and captions are estimated from the script's word counts, so verify them against the recording before publishing. The preparation script regenerates `public/production-timing.json`; for precise timing, adjust `scripts/prepare-review.cjs` and rerun preparation.
 
 `asset-manifest.json` records the creator-owned logo used in the composition. Other visuals are native Remotion graphics in source, not downloaded images. Run `npm run assets:check` before preview or render; both scripts run it automatically.

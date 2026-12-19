@@ -8,6 +8,7 @@
     "start": "npm run assets:check && node scripts/prepare-review.cjs && remotion studio src/index-root.jsx",
     "render:preview": "npm run assets:check && node scripts/prepare-review.cjs && remotion render src/index-root.jsx CoyoteVsAcmeReview out/coyote-vs-acme-preview.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p --color-space=bt709 --concurrency=2",
     "render": "npm run assets:check && node scripts/prepare-review.cjs && remotion render src/index-root.jsx CoyoteVsAcmeReview out/coyote-vs-acme.mp4 --codec=h264 --crf=19 --pixel-format=yuv420p --color-space=bt709 --concurrency=2",
+    "render:thumbnail": "npm run assets:check && remotion still src/thumbnail-root.jsx CoyoteVsAcmeThumbnail ../../assets/coyote-vs-acme-review-thumbnail.png --frame=0",
     "upgrade": "npm install remotion@latest @remotion/cli@latest @remotion/transitions@latest"
   },
   "keywords": [],
