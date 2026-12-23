@@ -1,0 +1,18 @@
+{
+  "name": "boomerang-classics-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 16:9 Trace The Rater video about Boomerang's reported 2027 programming changes.",
+  "scripts": {
+    "prepare:media": "node scripts/prepare-media.cjs",
+    "start": "npm run prepare:media && remotion studio src/index-root.jsx",
+    "render": "npm run prepare:media && remotion render src/index-root.jsx BoomerangClassics out/boomerang-classics-2026.mp4 --codec=h264 --crf=19 --pixel-format=yuv420p --color-space=bt709 --concurrency=2",
+    "render:thumbnail": "npm run prepare:media && remotion still src/index-root.jsx BoomerangThumbnail out/boomerang-classics-2026-thumbnail.png --frame=0",
+    "publish:assets": "node scripts/copy-website-assets.cjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "ffmpeg-static": "^5.3.0",
+    "remotion": "4.0.550"
+  }
+}

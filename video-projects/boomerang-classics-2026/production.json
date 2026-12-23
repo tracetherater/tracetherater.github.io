@@ -1,0 +1,79 @@
+{
+  "title": "Boomerang Is Losing Its Classics?!",
+  "subtitle": "A reported 2027 programming shift raises big questions",
+  "narration": "private-media/narration.m4a",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "sections": [
+    {
+      "id": "opening",
+      "title": "A HOME FOR CARTOON CLASSICS",
+      "eyebrow": "BOOMERANG'S IDENTITY IS IN QUESTION",
+      "visual": "opening",
+      "script": [
+        "DING DING DING! It's Trace The Rater time!",
+        "And today, we're talking about a major shake-up that could change the identity of one of television's most recognizable cartoon channels!",
+        "Remember Boomerang? The place where you could tune in and enjoy classic cartoons like Scooby-Doo, Tom and Jerry, and Looney Tunes?",
+        "Well, that could be changing in 2027!"
+      ]
+    },
+    {
+      "id": "report",
+      "title": "THE JANUARY 2027 REPORT",
+      "eyebrow": "WHAT CORD CUTTERS NEWS REPORTED",
+      "visual": "report",
+      "script": [
+        "According to Cord Cutters News, Boomerang is reportedly preparing to remove major classic cartoon franchises from its lineup starting January first, with more Cartoon Network programming taking their place.",
+        "And that raises a HUGE question.",
+        "Is Boomerang becoming a second Cartoon Network?"
+      ]
+    },
+    {
+      "id": "classics",
+      "title": "THE CLASSICS THAT BUILT THE BRAND",
+      "eyebrow": "THREE FAMILIAR FRANCHISES",
+      "visual": "classics",
+      "script": [
+        "Now, don't get me wrong! Adventure Time, Regular Show, and Teen Titans Go have their own fans. There's nothing wrong with giving those shows airtime.",
+        "But here's the thing.",
+        "Boomerang was built around a different identity. It was a destination for classic animation, bringing generations of cartoons together under one channel.",
+        "And when you start removing the shows that helped define that identity, you have to wonder what the future of that network is going to look like."
+      ]
+    },
+    {
+      "id": "streaming",
+      "title": "THE STREAMING SERVICE CLOSED",
+      "eyebrow": "ANOTHER PLACE TO FIND THE LIBRARY",
+      "visual": "streaming",
+      "script": [
+        "What's even more concerning is that Boomerang's standalone streaming service already shut down in 2024, with much of its library moving to Max.",
+        "Now, viewers could be facing another major change in where they find their favorite cartoons."
+      ]
+    },
+    {
+      "id": "alternatives",
+      "title": "CLASSIC ANIMATION STILL HAS HOMES",
+      "eyebrow": "BUT AVAILABILITY VARIES",
+      "visual": "alternatives",
+      "script": [
+        "Fortunately, classic animation still has other homes, including MeTV Toons and selected streaming libraries. But availability isn't the same everywhere."
+      ]
+    },
+    {
+      "id": "coexist",
+      "title": "NEW AND CLASSIC CAN COEXIST",
+      "eyebrow": "EVOLUTION DOESN'T HAVE TO MEAN ERASURE",
+      "visual": "coexist",
+      "script": [
+        "And let's be honest. A network can evolve without completely abandoning its roots.",
+        "New cartoons and classic cartoons can coexist!",
+        "So here's my question for YOU!",
+        "Should Boomerang preserve its classic cartoon identity, or is this new Cartoon Network-style direction the right move?",
+        "Let me know in the comments!",
+        "This is Trace The Rater, bringing you media, entertainment, and lifestyle journalism.",
+        "DING DING DING! And I'll see you next time!"
+      ]
+    }
+  ]
+}
