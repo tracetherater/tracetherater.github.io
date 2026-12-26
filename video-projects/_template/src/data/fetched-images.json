@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-26T20:51:53.048Z",
+  "provider": "Wikimedia",
+  "images": {
+    "space-exploration": {
+      "path": "fetched-images/space-exploration-1.jpg",
+      "status": "downloaded",
+      "article": "Space exploration",
+      "caption": "A V-2 Rocket in the Peenemünde Museum in Germany",
+      "source": "https://commons.wikimedia.org/wiki/File:Fus%C3%A9e_V2.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "AElfwine",
+      "width": 1533,
+      "height": 2142
+    }
+  }
+}
