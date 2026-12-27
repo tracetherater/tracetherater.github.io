@@ -11,6 +11,7 @@ cd video-projects/metv-toons-review-2026
 npm install
 npm start          # Remotion Studio preview
 npm run render     # out/metv-toons-review-2026.mp4 (1920×1080, 30 fps)
+npm run thumbnail  # out/metv-toons-youtube-thumbnail.png (1280×720)
 ```
 
 Put the supplied recording at `private-media/presenter-source.mp4`, or pass another path: `node scripts/prepare-media.cjs "C:/path/to/recording.mp4"`. The preparation step makes a 810×1440 H.264/AAC working copy at the ignored `public/presenter.mp4` (FFmpeg is needed for the smaller copy; otherwise the original is copied). The render is 186.6 s: the 177.6 s narration plus a 9 s credits slate.
@@ -73,6 +74,7 @@ CC BY-SA images carry share-alike obligations for adapted versions; review them 
 - `src/ui.jsx` — shared header, footer, presenter panel, captions, photo cards, motion helpers
 - `src/scenes.jsx` — chapter scenes, hook, outro, credits slate
 - `src/index.jsx`, `src/index-root.jsx` — composition `MetvToonsReview` (1920×1080, 30 fps)
+- `src/thumbnail.jsx`, `src/thumbnail-root.jsx` — composition `MetvToonsThumbnail` (1280×720 YouTube thumbnail; a copy is kept at `assets/metv-toons-review-2026-youtube-thumbnail.png`)
 - `scripts/prepare-media.cjs` — makes `public/presenter.mp4` from `private-media/presenter-source.mp4`
 - `asset-manifest.json` — image provenance and licensing
 

@@ -8,7 +8,8 @@
     "prepare": "node scripts/prepare-media.cjs",
     "assets:check": "node ../../scripts/validate-remotion-assets.cjs",
     "start": "npm run prepare && npm run assets:check && remotion studio src/index-root.jsx",
-    "render": "npm run prepare && npm run assets:check && remotion render src/index-root.jsx MetvToonsReview out/metv-toons-review-2026.mp4"
+    "render": "npm run prepare && npm run assets:check && remotion render src/index-root.jsx MetvToonsReview out/metv-toons-review-2026.mp4",
+    "thumbnail": "remotion still src/thumbnail-root.jsx MetvToonsThumbnail out/metv-toons-youtube-thumbnail.png"
   },
   "type": "commonjs",
   "dependencies": {
