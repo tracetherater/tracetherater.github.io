@@ -51,3 +51,8 @@ video-projects/boomerang-classics-2026/public/narration-duration.json
 video-projects/boomerang-classics-2026/public/captions.json
 video-projects/boomerang-classics-2026/public/trace-logo-horizontal.png
 video-projects/boomerang-classics-2026/out/
+
+# MeTV Toons review 2026
+video-projects/metv-toons-review-2026/private-media/
+video-projects/metv-toons-review-2026/public/presenter.mp4
+video-projects/metv-toons-review-2026/out/
